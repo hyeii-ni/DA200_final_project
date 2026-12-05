@@ -285,7 +285,7 @@
       <div>
         <strong class="text-[#E3F4CA]">Important Notice:</strong> Neuri provides simplified health information from verified Korean public agencies (MOHW, KDCA, MFDS, HIRA, NHIS). It does <strong>not</strong> replace a doctor's diagnosis.
       </div>
-      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v1.3 • Verified JS</div>
+      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v1.4 • Complete Version</div>
     </footer>
   </div>
 
@@ -293,6 +293,10 @@
     let isSimpleMode = true;
     let voiceRate = 0.95;
     let selectedVoice = null;
+    let activeRecognition = null;
+    let isListening = false;
+    let silenceTimer = null;
+    let accumulatedFinalTranscript = '';
 
     function loadBestVoice() {
       if (!('speechSynthesis' in window)) return;
@@ -396,50 +400,88 @@
         return;
       }
 
-      stopSpeaking();
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'en-US';
-      recognition.interimResults = true;
+      if (isListening && activeRecognition) {
+        finishListeningAndSubmit();
+        return;
+      }
 
-      recognition.onstart = function() {
+      stopSpeaking();
+      accumulatedFinalTranscript = '';
+      activeRecognition = new SpeechRecognition();
+      activeRecognition.lang = 'en-US';
+      activeRecognition.continuous = true;
+      activeRecognition.interimResults = true;
+
+      activeRecognition.onstart = function() {
+        isListening = true;
         micBtn.classList.add('pulse-ring', 'bg-[#5B7B82]');
+        micBtn.querySelector('span').textContent = 'DONE';
         liveDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping inline-block';
-        badgeEl.textContent = 'Listening...';
-        userCaptionEl.textContent = 'Listening to your voice...';
+        badgeEl.textContent = 'Listening (Take your time)...';
+        userCaptionEl.textContent = 'Speak at your own pace... (Tap DONE or pause 2.5s when finished)';
       };
 
-      recognition.onresult = function(event) {
+      activeRecognition.onresult = function(event) {
+        clearTimeout(silenceTimer);
         let interimTranscript = '';
-        let finalTranscript = '';
 
         for (let i = event.resultIndex; i < event.results.length; ++i) {
           if (event.results[i].isFinal) {
-            finalTranscript += event.results[i][0].transcript;
+            accumulatedFinalTranscript += event.results[i][0].transcript + ' ';
           } else {
             interimTranscript += event.results[i][0].transcript;
           }
         }
 
-        if (interimTranscript) {
-          userCaptionEl.textContent = '"' + interimTranscript + '..."';
-        }
-        if (finalTranscript) {
-          userCaptionEl.textContent = '"' + finalTranscript + '"';
-          handleUserCommand(finalTranscript);
+        const currentFullText = (accumulatedFinalTranscript + interimTranscript).trim();
+        if (currentFullText) {
+          userCaptionEl.textContent = '"' + currentFullText + '"';
+          silenceTimer = setTimeout(function() {
+            finishListeningAndSubmit(currentFullText);
+          }, 2500);
         }
       };
 
-      recognition.onerror = function() {
+      activeRecognition.onerror = function(event) {
+        if (event.error === 'no-speech') return;
+        resetMicUI();
         badgeEl.textContent = 'Try Again';
-        userCaptionEl.textContent = 'Could not hear clearly. Please tap SPEAK again or choose a sample command.';
+        userCaptionEl.textContent = 'Could not hear clearly. Please tap SPEAK again.';
       };
 
-      recognition.onend = function() {
-        micBtn.classList.remove('pulse-ring', 'bg-[#5B7B82]');
-        liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#73AD9A] inline-block';
+      activeRecognition.onend = function() {
+        if (isListening) {
+          try { activeRecognition.start(); } catch (e) {}
+        }
       };
 
-      recognition.start();
+      activeRecognition.start();
+    }
+
+    function finishListeningAndSubmit(overrideText) {
+      clearTimeout(silenceTimer);
+      isListening = false;
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+      }
+      resetMicUI();
+
+      const finalQuery = (overrideText || accumulatedFinalTranscript).trim();
+      if (finalQuery) {
+        document.getElementById('live-user-text').textContent = '"' + finalQuery + '"';
+        handleUserCommand(finalQuery);
+      } else {
+        document.getElementById('active-intent-badge').textContent = 'Ready to Listen';
+        document.getElementById('live-user-text').textContent = 'No speech detected. Tap SPEAK to try again.';
+      }
+    }
+
+    function resetMicUI() {
+      const micBtn = document.getElementById('mic-btn');
+      const liveDot = document.getElementById('live-dot');
+      micBtn.classList.remove('pulse-ring', 'bg-[#5B7B82]');
+      micBtn.querySelector('span').textContent = 'SPEAK';
+      liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#73AD9A] inline-block';
     }
 
     function respondAndLog(userQuery, aiAnswer, categoryLabel, sourceText) {
