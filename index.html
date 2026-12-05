@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neuri — Voice Healthcare Support for Older Adults</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --base-font: 18px;
+      --color-lime: #E3F4CA;
+      --color-mint: #A8D5AE;
+      --color-teal: #73AD9A;
+      --color-slate: #5B7B82;
+    }
+    html {
+      font-size: var(--base-font);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f3f7f2;
+      color: #1f2d30;
+    }
+    .pulse-ring {
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(115, 173, 154, 0.65); }
+      70% { box-shadow: 0 0 0 22px rgba(115, 173, 154, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(115, 173, 154, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-6 px-4">
+
+  <!-- Device Frame -->
+  <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border-4 border-[#A8D5AE] overflow-hidden flex flex-col">
+    
+    <!-- Top Accessibility Toolbar (#5B7B82 Deep Slate Blue) -->
+    <header class="bg-[#5B7B82] text-white p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-[#E3F4CA] text-[#5B7B82] flex items-center justify-center font-extrabold text-xl shadow-sm">N</div>
+        <div>
+          <h1 class="font-bold text-xl leading-tight tracking-tight">Neuri</h1>
+          <p class="text-xs text-[#E3F4CA]">Voice Healthcare Information Companion</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <!-- Font Size Toggle -->
+        <div class="bg-[#486369] rounded-xl p-1 flex items-center gap-1">
+          <span class="px-2 text-[#E3F4CA] text-xs font-semibold">Text:</span>
+          <button onclick="setFontSize('18px')" id="font-normal" class="px-2.5 py-1 rounded-lg bg-[#73AD9A] text-white font-bold">A</button>
+          <button onclick="setFontSize('21px')" id="font-large" class="px-2.5 py-1 rounded-lg hover:bg-[#5B7B82] font-bold">A+</button>
+          <button onclick="setFontSize('24px')" id="font-xlarge" class="px-2.5 py-1 rounded-lg hover:bg-[#5B7B82] font-bold">A++</button>
+        </div>
+
+        <!-- Simpler Words Mode -->
+        <button onclick="toggleSimpleMode()" id="simple-btn" class="px-3 py-1.5 rounded-xl bg-[#E3F4CA] text-[#283b3f] font-bold shadow-sm hover:opacity-95">
+          Simpler Words: ON
+        </button>
+
+        <!-- Voice Speed Toggle -->
+        <button onclick="toggleSpeed()" id="speed-btn" class="px-3 py-1.5 rounded-xl bg-[#73AD9A] hover:bg-[#649c89] text-white font-semibold">
+          Voice: Normal
+        </button>
+      </div>
+    </header>
+
+    <!-- Voice Status & Main Microphone Area (Soft #E3F4CA Gradient) -->
+    <section class="bg-gradient-to-b from-[#E3F4CA]/70 to-white p-6 border-b border-[#A8D5AE]/60 flex flex-col items-center text-center">
+      <div id="voice-status" class="text-[#3b5459] font-bold mb-4 min-h-[1.75rem]">
+        Tap the microphone and speak, or choose a sample voice command below.
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button id="mic-btn" onclick="startListening()" class="w-24 h-24 rounded-full bg-[#73AD9A] hover:bg-[#5B7B82] text-white flex flex-col items-center justify-center shadow-lg transition transform active:scale-95 border-4 border-white">
+          <svg class="w-10 h-10 mb-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+          <span class="text-xs font-extrabold tracking-wide">SPEAK</span>
+        </button>
+
+        <button onclick="stopSpeaking()" class="px-4 py-3 rounded-2xl bg-white border-2 border-[#A8D5AE] hover:bg-[#E3F4CA]/50 text-[#3b5459] font-bold text-sm shadow-sm">
+          Stop Voice
+        </button>
+      </div>
+
+      <!-- Simulated Voice Commands -->
+      <div class="mt-5 w-full">
+        <p class="text-xs text-[#5B7B82] mb-2 font-semibold">Demo Quick Voice Triggers (Click to simulate speaking):</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button onclick="handleUserCommand('What is Metformin used for?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+            "What is Metformin used for?"
+          </button>
+          <button onclick="handleUserCommand('Log my blood pressure 128 over 82')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+            "Log blood pressure 128 over 82"
+          </button>
+          <button onclick="handleUserCommand('I took my morning medication')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+            "I took my morning medication"
+          </button>
+          <button onclick="handleUserCommand('Find a nearby pharmacy')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+            "Find a nearby pharmacy"
+          </button>
+          <button onclick="handleUserCommand('Book a hospital appointment')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+            "Book a hospital appointment"
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Core Functions Navigation Tabs -->
+    <nav class="grid grid-cols-5 bg-[#f4f8f4] border-b border-[#A8D5AE]/60 text-center font-bold text-xs sm:text-sm">
+      <button onclick="switchTab('talking')" id="tab-talking" class="py-3.5 px-2 border-b-4 border-[#5B7B82] bg-white text-[#5B7B82]">
+        1. Med Q&A
+      </button>
+      <button onclick="switchTab('monitoring')" id="tab-monitoring" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
+        2. Health Log
+      </button>
+      <button onclick="switchTab('reminder')" id="tab-reminder" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
+        3. Reminders
+      </button>
+      <button onclick="switchTab('navigation')" id="tab-navigation" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
+        4. Nearby Care
+      </button>
+      <button onclick="switchTab('booking')" id="tab-booking" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
+        5. Booking
+      </button>
+    </nav>
+
+    <!-- Main Dynamic Content Display -->
+    <main class="p-6 flex-1 space-y-6">
+
+      <!-- TAB 1: TALKING FUNCTION -->
+      <div id="panel-talking" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-[#2c4246]">Medication & Health Q&A</h2>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#E3F4CA] text-[#3b5459] border border-[#A8D5AE]">Primary Prototype Focus</span>
+        </div>
+
+        <div id="chat-box" class="space-y-4 bg-[#f7faf6] p-4 rounded-2xl border border-[#A8D5AE]/60 min-h-[240px]">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-[#A8D5AE]">
+            <p class="font-bold text-[#5B7B82] mb-1">Neuri Assistant</p>
+            <p id="initial-greeting" class="leading-relaxed text-[#1f2d30]">
+              Hello! Ask me about your medications, symptoms, or health checkups. I explain medical terms in simple, everyday words.
+            </p>
+            <div class="mt-3 pt-2 border-t border-[#E3F4CA] flex flex-wrap items-center gap-2 text-xs text-[#5B7B82]">
+              <span class="font-bold">Verified Sources:</span>
+              <span class="px-2 py-0.5 bg-[#E3F4CA]/70 rounded font-medium">MFDS (식약처)</span>
+              <span class="px-2 py-0.5 bg-[#E3F4CA]/70 rounded font-medium">KDCA (질병관리청)</span>
+              <span class="px-2 py-0.5 bg-[#E3F4CA]/70 rounded font-medium">MOHW (보건복지부)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MONITORING -->
+      <div id="panel-monitoring" class="hidden space-y-4">
+        <h2 class="text-xl font-bold text-[#2c4246]">Daily Health Monitoring</h2>
+        <p class="text-sm text-[#5B7B82]">Say: <em>"Log blood pressure 125 over 80"</em> or <em>"Record blood sugar 105"</em>.</p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-[#E3F4CA]/60 border-2 border-[#A8D5AE]">
+            <div class="text-sm font-bold text-[#5B7B82]">Latest Blood Pressure</div>
+            <div id="bp-display" class="text-3xl font-extrabold text-[#2c4246] my-2">124 / 78 mmHg</div>
+            <div class="text-xs font-semibold text-[#486369]">Status: Normal Range (KDCA Guideline)</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#f2f8f5] border-2 border-[#73AD9A]">
+            <div class="text-sm font-bold text-[#5B7B82]">Latest Blood Sugar (Fasting)</div>
+            <div id="bs-display" class="text-3xl font-extrabold text-[#2c4246] my-2">98 mg/dL</div>
+            <div class="text-xs font-semibold text-[#486369]">Status: Healthy Target (NHIS Checkup Standard)</div>
+          </div>
+        </div>
+
+        <div class="bg-[#f7faf6] p-4 rounded-2xl border border-[#A8D5AE]/60">
+          <h3 class="font-bold text-sm text-[#5B7B82] mb-2">Recent Voice Logs</h3>
+          <ul id="health-log-list" class="space-y-2 text-sm">
+            <li class="p-2.5 bg-white rounded-xl border border-[#A8D5AE] flex justify-between">
+              <span>Blood Pressure: <strong>124 / 78 mmHg</strong></span>
+              <span class="text-[#5B7B82] text-xs">Today, 08:30 AM</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- TAB 3: REMINDER -->
+      <div id="panel-reminder" class="hidden space-y-4">
+        <h2 class="text-xl font-bold text-[#2c4246]">Medication & Appointment Reminders</h2>
+        <p class="text-sm text-[#5B7B82]">Say: <em>"I took my morning medication"</em> to check off your routine by voice.</p>
+
+        <div id="reminder-list" class="space-y-3">
+          <div id="med-item-1" class="p-4 rounded-2xl bg-[#E3F4CA]/80 border-2 border-[#73AD9A] flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase text-[#5B7B82]">08:30 AM — After Breakfast</span>
+              <h3 class="font-bold text-lg text-[#2c4246]">Metformin 500mg (Blood Sugar)</h3>
+              <p class="text-xs text-[#486369]">Source: MFDS Open Drug Info • Take with water</p>
+            </div>
+            <button onclick="completeMedication()" id="med-status-btn" class="px-4 py-2 rounded-xl bg-[#5B7B82] text-white font-bold text-sm shadow-sm">
+              Pending
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-[#A8D5AE] flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase text-[#73AD9A]">07:00 PM — After Dinner</span>
+              <h3 class="font-bold text-lg text-[#2c4246]">Amlodipine 5mg (Blood Pressure)</h3>
+              <p class="text-xs text-[#5B7B82]">Source: MFDS Open Drug Info</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-[#f3f7f2] text-[#5B7B82] font-semibold text-xs border border-[#A8D5AE]">Scheduled</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: HEALTHCARE NAVIGATION -->
+      <div id="panel-navigation" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-[#2c4246]">Nearby Hospitals & Pharmacies</h2>
+          <span class="text-xs bg-[#E3F4CA] px-2.5 py-1 rounded font-bold text-[#3b5459] border border-[#A8D5AE]">Data: HIRA (심평원) & data.go.kr</span>
+        </div>
+        <div class="space-y-3">
+          <div class="p-4 rounded-2xl bg-white border-2 border-[#A8D5AE] shadow-sm flex justify-between items-center gap-3">
+            <div>
+              <span class="text-xs font-bold text-[#2c4246] bg-[#E3F4CA] px-2.5 py-0.5 rounded">OPEN NOW • 250m away</span>
+              <h3 class="font-bold text-lg text-[#2c4246] mt-1">Haengbok Senior-Friendly Pharmacy</h3>
+              <p class="text-sm text-[#5B7B82]">123 Hyoja-ro • Tel: 02-555-0192 (Large-print medication labels available)</p>
+            </div>
+            <button onclick="speakText('Haengbok Pharmacy is 250 meters away, about a 4 minute walk straight ahead.')" class="px-3.5 py-2.5 rounded-xl bg-[#73AD9A] hover:bg-[#5B7B82] text-white text-xs font-bold shrink-0">
+              Read Directions
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border-2 border-[#A8D5AE] shadow-sm flex justify-between items-center gap-3">
+            <div>
+              <span class="text-xs font-bold text-[#2c4246] bg-[#E3F4CA] px-2.5 py-0.5 rounded">OPEN NOW • 600m away</span>
+              <h3 class="font-bold text-lg text-[#2c4246] mt-1">Seoul Internal Medicine Clinic</h3>
+              <p class="text-sm text-[#5B7B82]">45 Jungang-gil • Specialties: Hypertension, Diabetes, National Health Checkups (NHIS)</p>
+            </div>
+            <button onclick="switchTab('booking')" class="px-3.5 py-2.5 rounded-xl bg-[#5B7B82] hover:bg-[#486369] text-white text-xs font-bold shrink-0">
+              Book Visit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: BOOKING SUPPORT -->
+      <div id="panel-booking" class="hidden space-y-4">
+        <h2 class="text-xl font-bold text-[#2c4246]">Voice Hospital Appointment Support</h2>
+        <div id="booking-card" class="p-5 rounded-2xl bg-[#E3F4CA]/60 border-2 border-[#73AD9A] space-y-3">
+          <p class="font-bold text-[#2c4246]">Selected Clinic: Seoul Internal Medicine Clinic</p>
+          <p class="text-sm text-[#3b5459]">Available Slot: <strong>Tomorrow, 10:00 AM</strong> (Dr. Kim, Internal Medicine)</p>
+          <button onclick="confirmBooking()" id="confirm-booking-btn" class="w-full py-3 rounded-xl bg-[#5B7B82] hover:bg-[#486369] text-white font-bold shadow">
+            Confirm Appointment by Voice / Tap
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Medical Disclaimer Footer -->
+    <footer class="bg-[#5B7B82] px-6 py-4 text-xs text-white flex flex-col sm:flex-row justify-between gap-2">
+      <div>
+        <strong class="text-[#E3F4CA]">Important Notice:</strong> Neuri provides simplified health information from verified Korean public agencies (MOHW, KDCA, MFDS, HIRA, NHIS). It does <strong>not</strong> replace a doctor's diagnosis.
+      </div>
+      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v1.1 • Elder-Centered UI</div>
+    </footer>
+  </div>
+
+  <script>
+    let isSimpleMode = true;
+    let voiceRate = 0.95;
+    let selectedVoice = null;
+
+    function loadBestVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+      const preferredNames = [
+        'Microsoft Aria Online (Natural)',
+        'Microsoft Jenny Online (Natural)',
+        'Google US English',
+        'Samantha',
+        'Alex',
+        'Karen'
+      ];
+      for (const name of preferredNames) {
+        const found = voices.find(v => v.name.includes(name));
+        if (found) {
+          selectedVoice = found;
+          return;
+        }
+      }
+      selectedVoice = voices.find(v => v.lang === 'en-US') || voices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      loadBestVoice();
+      window.speechSynthesis.onvoiceschanged = loadBestVoice;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.lang = 'en-US';
+      utterance.rate = voiceRate;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function setFontSize(size) {
+      document.documentElement.style.setProperty('--base-font', size);
+      ['font-normal', 'font-large', 'font-xlarge'].forEach(id => {
+        document.getElementById(id).classList.remove('bg-[#73AD9A]');
+      });
+      if (size === '18px') document.getElementById('font-normal').classList.add('bg-[#73AD9A]');
+      if (size === '21px') document.getElementById('font-large').classList.add('bg-[#73AD9A]');
+      if (size === '24px') document.getElementById('font-xlarge').classList.add('bg-[#73AD9A]');
+    }
+
+    function toggleSimpleMode() {
+      isSimpleMode = !isSimpleMode;
+      const btn = document.getElementById('simple-btn');
+      btn.textContent = isSimpleMode ? 'Simpler Words: ON' : 'Simpler Words: OFF';
+      btn.className = isSimpleMode
+        ? 'px-3 py-1.5 rounded-xl bg-[#E3F4CA] text-[#283b3f] font-bold shadow-sm'
+        : 'px-3 py-1.5 rounded-xl bg-[#486369] text-white font-bold';
+      speakText(isSimpleMode ? 'Simple words mode is now on.' : 'Standard medical terms mode is on.');
+    }
+
+    function toggleSpeed() {
+      const btn = document.getElementById('speed-btn');
+      if (voiceRate === 0.95) {
+        voiceRate = 0.78;
+        btn.textContent = 'Voice: Slower';
+        speakText('Speaking more slowly now.');
+      } else {
+        voiceRate = 0.95;
+        btn.textContent = 'Voice: Normal';
+        speakText('Speaking at normal speed.');
+      }
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['talking', 'monitoring', 'reminder', 'navigation', 'booking'];
+      tabs.forEach(t => {
+        document.getElementById(`panel-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.remove('border-[#5B7B82]', 'bg-white', 'text-[#5B7B82]');
+        btn.classList.add('border-transparent', 'text-[#5B7B82]/70');
+      });
+
+      document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add('border-[#5B7B82]', 'bg-white', 'text-[#5B7B82]');
+      activeBtn.classList.remove('border-transparent', 'text-[#5B7B82]/70');
+    }
+
+    function startListening() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('voice-status');
+      const micBtn = document.getElementById('mic-btn');
+
+      if (!SpeechRecognition) {
+        statusEl.textContent = 'Voice input is best supported in Chrome or Edge. Please use the demo buttons below.';
+        return;
+      }
+
+      stopSpeaking();
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        micBtn.classList.add('pulse-ring', 'bg-[#5B7B82]');
+        statusEl.textContent = 'Listening... Speak clearly now.';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        statusEl.textContent = `You said: "${transcript}"`;
+        handleUserCommand(transcript);
+      };
+
+      recognition.onerror = () => {
+        statusEl.textContent = 'Could not hear clearly. Please try again or tap a demo button.';
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('pulse-ring', 'bg-[#5B7B82]');
+      };
+
+      recognition.start();
+    }
+
+    function handleUserCommand(rawText) {
+      const text = rawText.toLowerCase();
+      document.getElementById('voice-status').textContent = `Heard: "${rawText}"`;
+
+      if (text.includes('blood pressure') || text.includes('over')) {
+        switchTab('monitoring');
+        const numbers = text.match(/\d+/g);
+        const sys = numbers && numbers[0] ? numbers[0] : '128';
+        const dia = numbers && numbers[1] ? numbers[1] : '82';
+        document.getElementById('bp-display').textContent = `${sys} / ${dia} mmHg`;
+
+        const list = document.getElementById('health-log-list');
+        const item = document.createElement('li');
+        item.className = 'p-2.5 bg-[#E3F4CA]/70 rounded-xl border border-[#73AD9A] flex justify-between';
+        item.innerHTML = `<span>Blood Pressure: <strong>${sys} / ${dia} mmHg</strong></span><span class="text-[#3b5459] text-xs font-bold">Just now (Voice)</span>`;
+        list.prepend(item);
+
+        speakText(`I have recorded your blood pressure as ${sys} over ${dia}. This is within a stable range.`);
+        return;
+      }
+
+      if (text.includes('took my') || (text.includes('medication') && text.includes('morning'))) {
+        switchTab('reminder');
+        completeMedication();
+        return;
+      }
+
+      if (text.includes('pharmacy') || (text.includes('hospital') && text.includes('find'))) {
+        switchTab('navigation');
+        speakText('I found Haengbok Senior-Friendly Pharmacy 250 meters away. It is open now and provides large-print medication labels.');
+        return;
+      }
+
+      if (text.includes('book') || text.includes('appointment')) {
+        switchTab('booking');
+        confirmBooking();
+        return;
+      }
+
+      switchTab('talking');
+      answerMedicalQuestion(rawText);
+    }
+
+    function answerMedicalQuestion(question) {
+      const q = question.toLowerCase();
+      let answer = '';
+      let source = 'MFDS (Ministry of Food and Drug Safety) • Updated 2026';
+
+      if (q.includes('metformin')) {
+        answer = isSimpleMode
+          ? 'Metformin helps lower high blood sugar for people with type 2 diabetes. Take it with meals so it does not upset your stomach.'
+          : 'Metformin is an oral antihyperglycemic agent indicated for glycemic control in type 2 diabetes mellitus by decreasing hepatic glucose production.';
+      } else if (q.includes('blood pressure') || q.includes('amlodipine')) {
+        answer = isSimpleMode
+          ? 'Amlodipine relaxes your blood vessels so your heart does not have to pump as hard. Take it once a day at the same time.'
+          : 'Amlodipine is a calcium channel blocker prescribed for hypertension and angina to reduce peripheral vascular resistance.';
+        source = 'KDCA & MFDS Clinical Guideline • Updated 2026';
+      } else {
+        answer = isSimpleMode
+          ? 'Based on Korea Disease Control guidelines, drinking water regularly, taking prescribed pills on time, and checking your blood pressure daily helps prevent complications. Would you like to ask about a specific medicine?'
+          : 'According to KDCA preventive care protocols, medication adherence and routine biometric monitoring are primary factors in chronic disease management.';
+        source = 'KDCA (Korea Disease Control and Prevention Agency)';
+      }
+
+      const chatBox = document.getElementById('chat-box');
+      chatBox.innerHTML += `
+        <div class="bg-[#5B7B82] text-white p-3.5 rounded-2xl ml-8 text-right shadow-sm">
+          <p class="text-xs text-[#E3F4CA] mb-0.5">You asked</p>
+          <p class="font-medium">"${question}"</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-[#A8D5AE] mr-4">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-[#5B7B82]">Neuri Explanation (${isSimpleMode ? 'Simple Words' : 'Medical Terms'})</span>
+            <button onclick="speakText('${answer.replace(/'/g, "\\'")}')" class="text-xs px-2.5 py-1 rounded-lg bg-[#E3F4CA] text-[#2c4246] font-bold border border-[#A8D5AE]">Replay Voice</button>
+          </div>
+          <p class="leading-relaxed text-[#1f2d30]">${answer}</p>
+          <div class="mt-3 pt-2 border-t border-[#E3F4CA] text-xs text-[#5B7B82]">
+            <strong>Source:</strong> ${source}
+          </div>
+        </div>
+      `;
+      chatBox.scrollTop = chatBox.scrollHeight;
+      speakText(answer);
+    }
+
+    function completeMedication() {
+      const card = document.getElementById('med-item-1');
+      const btn = document.getElementById('med-status-btn');
+      card.className = 'p-4 rounded-2xl bg-[#E3F4CA] border-2 border-[#5B7B82] flex items-center justify-between';
+      btn.textContent = 'Taken ✓';
+      btn.className = 'px-4 py-2 rounded-xl bg-[#73AD9A] text-white font-bold text-sm';
+      speakText('Great job! I have checked off your morning Metformin dose.');
+    }
+
+    function confirmBooking() {
+      const card = document.getElementById('booking-card');
+      card.innerHTML = `
+        <div class="p-2 text-[#2c4246]">
+          <p class="font-bold text-lg">✓ Appointment Confirmed!</p>
+          <p class="text-sm mt-1">Seoul Internal Medicine Clinic — Tomorrow at 10:00 AM.</p>
+          <p class="text-xs text-[#5B7B82] mt-2">A reminder has been added to your daily schedule.</p>
+        </div>
+      `;
+      speakText('Your appointment at Seoul Internal Medicine Clinic is confirmed for tomorrow at 10 AM.');
+    }
+  </script>
+</body>
+</html>
