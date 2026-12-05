@@ -8,10 +8,6 @@
   <style>
     :root {
       --base-font: 18px;
-      --color-lime: #E3F4CA;
-      --color-mint: #A8D5AE;
-      --color-teal: #73AD9A;
-      --color-slate: #5B7B82;
     }
     html {
       font-size: var(--base-font);
@@ -33,10 +29,9 @@
 </head>
 <body class="min-h-screen flex flex-col items-center py-6 px-4">
 
-  <!-- Device Frame -->
   <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border-4 border-[#A8D5AE] overflow-hidden flex flex-col">
     
-    <!-- Top Accessibility Toolbar (#5B7B82) -->
+    <!-- Top Accessibility Toolbar -->
     <header class="bg-[#5B7B82] text-white p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-full bg-[#E3F4CA] text-[#5B7B82] flex items-center justify-center font-extrabold text-xl shadow-sm">N</div>
@@ -47,30 +42,26 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-sm">
-        <!-- Font Size Toggle -->
         <div class="bg-[#486369] rounded-xl p-1 flex items-center gap-1">
           <span class="px-2 text-[#E3F4CA] text-xs font-semibold">Text:</span>
-          <button onclick="setFontSize('18px')" id="font-normal" class="px-2.5 py-1 rounded-lg bg-[#73AD9A] text-white font-bold">A</button>
-          <button onclick="setFontSize('21px')" id="font-large" class="px-2.5 py-1 rounded-lg hover:bg-[#5B7B82] font-bold">A+</button>
-          <button onclick="setFontSize('24px')" id="font-xlarge" class="px-2.5 py-1 rounded-lg hover:bg-[#5B7B82] font-bold">A++</button>
+          <button type="button" onclick="setFontSize('18px')" id="font-normal" class="px-2.5 py-1 rounded-lg bg-[#73AD9A] text-white font-bold">A</button>
+          <button type="button" onclick="setFontSize('21px')" id="font-large" class="px-2.5 py-1 rounded-lg hover:bg-[#5B7B82] font-bold">A+</button>
+          <button type="button" onclick="setFontSize('24px')" id="font-xlarge" class="px-2.5 py-1 rounded-lg hover:bg-[#5B7B82] font-bold">A++</button>
         </div>
 
-        <!-- Simpler Words Mode -->
-        <button onclick="toggleSimpleMode()" id="simple-btn" class="px-3 py-1.5 rounded-xl bg-[#E3F4CA] text-[#283b3f] font-bold shadow-sm hover:opacity-95">
+        <button type="button" onclick="toggleSimpleMode()" id="simple-btn" class="px-3 py-1.5 rounded-xl bg-[#E3F4CA] text-[#283b3f] font-bold shadow-sm hover:opacity-95">
           Simpler Words: ON
         </button>
 
-        <!-- Voice Speed Toggle -->
-        <button onclick="toggleSpeed()" id="speed-btn" class="px-3 py-1.5 rounded-xl bg-[#73AD9A] hover:bg-[#649c89] text-white font-semibold">
+        <button type="button" onclick="toggleSpeed()" id="speed-btn" class="px-3 py-1.5 rounded-xl bg-[#73AD9A] hover:bg-[#649c89] text-white font-semibold">
           Voice: Normal
         </button>
       </div>
     </header>
 
-    <!-- Voice Status, Live Transcript Box & Main Microphone Area -->
+    <!-- Voice Status & Live Transcript Box -->
     <section class="bg-gradient-to-b from-[#E3F4CA]/70 to-white p-6 border-b border-[#A8D5AE]/60 flex flex-col items-center text-center">
       
-      <!-- Real-time Voice Recognition & Response Display Box -->
       <div class="w-full max-w-2xl bg-white rounded-2xl border-2 border-[#A8D5AE] p-4 mb-5 shadow-sm text-left">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-extrabold uppercase tracking-wider text-[#5B7B82] flex items-center gap-1.5">
@@ -100,14 +91,14 @@
 
       <!-- Microphone & Stop Controls -->
       <div class="flex items-center gap-4">
-        <button id="mic-btn" onclick="startListening()" class="w-24 h-24 rounded-full bg-[#73AD9A] hover:bg-[#5B7B82] text-white flex flex-col items-center justify-center shadow-lg transition transform active:scale-95 border-4 border-white">
+        <button type="button" id="mic-btn" onclick="startListening()" class="w-24 h-24 rounded-full bg-[#73AD9A] hover:bg-[#5B7B82] text-white flex flex-col items-center justify-center shadow-lg transition transform active:scale-95 border-4 border-white">
           <svg class="w-10 h-10 mb-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
           </svg>
           <span class="text-xs font-extrabold tracking-wide">SPEAK</span>
         </button>
 
-        <button onclick="stopSpeaking()" class="px-4 py-3 rounded-2xl bg-white border-2 border-[#A8D5AE] hover:bg-[#E3F4CA]/50 text-[#3b5459] font-bold text-sm shadow-sm">
+        <button type="button" onclick="stopSpeaking()" class="px-4 py-3 rounded-2xl bg-white border-2 border-[#A8D5AE] hover:bg-[#E3F4CA]/50 text-[#3b5459] font-bold text-sm shadow-sm">
           Stop Voice
         </button>
       </div>
@@ -116,22 +107,22 @@
       <div class="mt-5 w-full">
         <p class="text-xs text-[#5B7B82] mb-2 font-semibold">Sample Voice Commands (Tap to test different questions & routines):</p>
         <div class="flex flex-wrap justify-center gap-2">
-          <button onclick="handleUserCommand('What is Metformin used for?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+          <button type="button" onclick="handleUserCommand('What is Metformin used for?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
             "What is Metformin used for?"
           </button>
-          <button onclick="handleUserCommand('Can I take Amlodipine on an empty stomach?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+          <button type="button" onclick="handleUserCommand('Can I take Amlodipine on an empty stomach?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
             "Can I take Amlodipine on an empty stomach?"
           </button>
-          <button onclick="handleUserCommand('What should I do if I feel dizzy?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+          <button type="button" onclick="handleUserCommand('What should I do if I feel dizzy?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
             "What should I do if I feel dizzy?"
           </button>
-          <button onclick="handleUserCommand('I took my morning medication')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+          <button type="button" onclick="handleUserCommand('I took my morning medication')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
             "I took my morning medication"
           </button>
-          <button onclick="handleUserCommand('Find a nearby pharmacy')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+          <button type="button" onclick="handleUserCommand('Find a nearby pharmacy')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
             "Find a nearby pharmacy"
           </button>
-          <button onclick="handleUserCommand('Book a hospital appointment')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+          <button type="button" onclick="handleUserCommand('Book a hospital appointment')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
             "Book a hospital appointment"
           </button>
         </div>
@@ -140,19 +131,19 @@
 
     <!-- 5 Core Functions Navigation Tabs -->
     <nav class="grid grid-cols-5 bg-[#f4f8f4] border-b border-[#A8D5AE]/60 text-center font-bold text-xs sm:text-sm">
-      <button onclick="switchTab('talking')" id="tab-talking" class="py-3.5 px-2 border-b-4 border-[#5B7B82] bg-white text-[#5B7B82]">
+      <button type="button" onclick="switchTab('talking')" id="tab-talking" class="py-3.5 px-2 border-b-4 border-[#5B7B82] bg-white text-[#5B7B82]">
         1. Med Q&A
       </button>
-      <button onclick="switchTab('monitoring')" id="tab-monitoring" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
+      <button type="button" onclick="switchTab('monitoring')" id="tab-monitoring" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
         2. Health Log
       </button>
-      <button onclick="switchTab('reminder')" id="tab-reminder" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
+      <button type="button" onclick="switchTab('reminder')" id="tab-reminder" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
         3. Routines
       </button>
-      <button onclick="switchTab('navigation')" id="tab-navigation" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
+      <button type="button" onclick="switchTab('navigation')" id="tab-navigation" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
         4. Nearby Care
       </button>
-      <button onclick="switchTab('booking')" id="tab-booking" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
+      <button type="button" onclick="switchTab('booking')" id="tab-booking" class="py-3.5 px-2 border-b-4 border-transparent text-[#5B7B82]/70 hover:bg-[#E3F4CA]/40">
         5. Booking
       </button>
     </nav>
@@ -160,11 +151,11 @@
     <!-- Main Dynamic Content Display -->
     <main class="p-6 flex-1 space-y-6">
 
-      <!-- TAB 1: TALKING FUNCTION (LIVE CONVERSATION & MED Q&A) -->
+      <!-- TAB 1: TALKING FUNCTION -->
       <div id="panel-talking" class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-xl font-bold text-[#2c4246]">Live Conversation & Medical Q&A</h2>
-          <button onclick="clearChat()" class="text-xs font-bold px-3 py-1 rounded-full bg-[#f3f7f2] text-[#5B7B82] border border-[#A8D5AE] hover:bg-[#E3F4CA]">
+          <button type="button" onclick="clearChat()" class="text-xs font-bold px-3 py-1 rounded-full bg-[#f3f7f2] text-[#5B7B82] border border-[#A8D5AE] hover:bg-[#E3F4CA]">
             Clear History
           </button>
         </div>
@@ -226,7 +217,7 @@
               <h3 class="font-bold text-lg text-[#2c4246]">Metformin 500mg (Blood Sugar)</h3>
               <p class="text-xs text-[#486369]">Source: MFDS Open Drug Info • Take with breakfast</p>
             </div>
-            <button onclick="completeMedication('morning')" id="med-status-btn-1" class="px-4 py-2 rounded-xl bg-[#5B7B82] text-white font-bold text-sm shadow-sm">
+            <button type="button" onclick="completeMedication('morning')" id="med-status-btn-1" class="px-4 py-2 rounded-xl bg-[#5B7B82] text-white font-bold text-sm shadow-sm">
               Pending
             </button>
           </div>
@@ -237,7 +228,7 @@
               <h3 class="font-bold text-lg text-[#2c4246]">Amlodipine 5mg (Blood Pressure)</h3>
               <p class="text-xs text-[#5B7B82]">Source: MFDS Open Drug Info • Take with water</p>
             </div>
-            <button onclick="completeMedication('evening')" id="med-status-btn-2" class="px-4 py-2 rounded-xl bg-[#f3f7f2] text-[#5B7B82] font-bold text-sm border border-[#A8D5AE]">
+            <button type="button" onclick="completeMedication('evening')" id="med-status-btn-2" class="px-4 py-2 rounded-xl bg-[#f3f7f2] text-[#5B7B82] font-bold text-sm border border-[#A8D5AE]">
               Scheduled
             </button>
           </div>
@@ -257,7 +248,7 @@
               <h3 class="font-bold text-lg text-[#2c4246] mt-1">Haengbok Senior-Friendly Pharmacy</h3>
               <p class="text-sm text-[#5B7B82]">123 Hyoja-ro • Tel: 02-555-0192 (Large-print medication labels available)</p>
             </div>
-            <button onclick="respondAndLog('Read directions to Haengbok Pharmacy', 'Haengbok Pharmacy is 250 meters away, about a 4 minute walk straight ahead past the crosswalk.', 'Nearby Care (HIRA)', 'HIRA Public Portal')" class="px-3.5 py-2.5 rounded-xl bg-[#73AD9A] hover:bg-[#5B7B82] text-white text-xs font-bold shrink-0">
+            <button type="button" onclick="readPharmacyDirections()" class="px-3.5 py-2.5 rounded-xl bg-[#73AD9A] hover:bg-[#5B7B82] text-white text-xs font-bold shrink-0">
               Read Directions
             </button>
           </div>
@@ -268,4 +259,392 @@
               <h3 class="font-bold text-lg text-[#2c4246] mt-1">Seoul Internal Medicine Clinic</h3>
               <p class="text-sm text-[#5B7B82]">45 Jungang-gil • Specialties: Hypertension, Diabetes, National Health Checkups (NHIS)</p>
             </div>
-            <button onclick="handleUserCommand('Book a hospital appointment')"
+            <button type="button" onclick="handleUserCommand('Book a hospital appointment')" class="px-3.5 py-2.5 rounded-xl bg-[#5B7B82] hover:bg-[#486369] text-white text-xs font-bold shrink-0">
+              Book Visit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: BOOKING SUPPORT -->
+      <div id="panel-booking" class="hidden space-y-4">
+        <h2 class="text-xl font-bold text-[#2c4246]">Voice Hospital Appointment Support</h2>
+        <div id="booking-card" class="p-5 rounded-2xl bg-[#E3F4CA]/60 border-2 border-[#73AD9A] space-y-3">
+          <p class="font-bold text-[#2c4246]">Selected Clinic: Seoul Internal Medicine Clinic</p>
+          <p class="text-sm text-[#3b5459]">Available Slot: <strong>Tomorrow, 10:00 AM</strong> (Dr. Kim, Internal Medicine)</p>
+          <button type="button" onclick="confirmBooking()" id="confirm-booking-btn" class="w-full py-3 rounded-xl bg-[#5B7B82] hover:bg-[#486369] text-white font-bold shadow">
+            Confirm Appointment by Voice / Tap
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Medical Disclaimer Footer -->
+    <footer class="bg-[#5B7B82] px-6 py-4 text-xs text-white flex flex-col sm:flex-row justify-between gap-2">
+      <div>
+        <strong class="text-[#E3F4CA]">Important Notice:</strong> Neuri provides simplified health information from verified Korean public agencies (MOHW, KDCA, MFDS, HIRA, NHIS). It does <strong>not</strong> replace a doctor's diagnosis.
+      </div>
+      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v1.3 • Verified JS</div>
+    </footer>
+  </div>
+
+  <script>
+    let isSimpleMode = true;
+    let voiceRate = 0.95;
+    let selectedVoice = null;
+
+    function loadBestVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+      const preferredNames = [
+        'Microsoft Aria Online (Natural)',
+        'Microsoft Jenny Online (Natural)',
+        'Google US English',
+        'Samantha',
+        'Alex',
+        'Karen'
+      ];
+      for (const name of preferredNames) {
+        const found = voices.find(v => v.name.includes(name));
+        if (found) {
+          selectedVoice = found;
+          return;
+        }
+      }
+      selectedVoice = voices.find(v => v.lang === 'en-US') || voices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      loadBestVoice();
+      window.speechSynthesis.onvoiceschanged = loadBestVoice;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.lang = 'en-US';
+      utterance.rate = voiceRate;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function setFontSize(size) {
+      document.documentElement.style.setProperty('--base-font', size);
+      ['font-normal', 'font-large', 'font-xlarge'].forEach(id => {
+        document.getElementById(id).classList.remove('bg-[#73AD9A]');
+      });
+      if (size === '18px') document.getElementById('font-normal').classList.add('bg-[#73AD9A]');
+      if (size === '21px') document.getElementById('font-large').classList.add('bg-[#73AD9A]');
+      if (size === '24px') document.getElementById('font-xlarge').classList.add('bg-[#73AD9A]');
+    }
+
+    function toggleSimpleMode() {
+      isSimpleMode = !isSimpleMode;
+      const btn = document.getElementById('simple-btn');
+      btn.textContent = isSimpleMode ? 'Simpler Words: ON' : 'Simpler Words: OFF';
+      btn.className = isSimpleMode
+        ? 'px-3 py-1.5 rounded-xl bg-[#E3F4CA] text-[#283b3f] font-bold shadow-sm'
+        : 'px-3 py-1.5 rounded-xl bg-[#486369] text-white font-bold';
+      speakText(isSimpleMode ? 'Simple words mode is now on.' : 'Standard medical terms mode is on.');
+    }
+
+    function toggleSpeed() {
+      const btn = document.getElementById('speed-btn');
+      if (voiceRate === 0.95) {
+        voiceRate = 0.78;
+        btn.textContent = 'Voice: Slower';
+        speakText('Speaking more slowly now.');
+      } else {
+        voiceRate = 0.95;
+        btn.textContent = 'Voice: Normal';
+        speakText('Speaking at normal speed.');
+      }
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['talking', 'monitoring', 'reminder', 'navigation', 'booking'];
+      tabs.forEach(t => {
+        document.getElementById('panel-' + t).classList.add('hidden');
+        const btn = document.getElementById('tab-' + t);
+        btn.classList.remove('border-[#5B7B82]', 'bg-white', 'text-[#5B7B82]');
+        btn.classList.add('border-transparent', 'text-[#5B7B82]/70');
+      });
+
+      document.getElementById('panel-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tabName);
+      activeBtn.classList.add('border-[#5B7B82]', 'bg-white', 'text-[#5B7B82]');
+      activeBtn.classList.remove('border-transparent', 'text-[#5B7B82]/70');
+    }
+
+    function startListening() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const userCaptionEl = document.getElementById('live-user-text');
+      const badgeEl = document.getElementById('active-intent-badge');
+      const liveDot = document.getElementById('live-dot');
+      const micBtn = document.getElementById('mic-btn');
+
+      if (!SpeechRecognition) {
+        userCaptionEl.textContent = 'Voice input requires Chrome or Edge. Please tap a sample button below.';
+        return;
+      }
+
+      stopSpeaking();
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+
+      recognition.onstart = function() {
+        micBtn.classList.add('pulse-ring', 'bg-[#5B7B82]');
+        liveDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping inline-block';
+        badgeEl.textContent = 'Listening...';
+        userCaptionEl.textContent = 'Listening to your voice...';
+      };
+
+      recognition.onresult = function(event) {
+        let interimTranscript = '';
+        let finalTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+
+        if (interimTranscript) {
+          userCaptionEl.textContent = '"' + interimTranscript + '..."';
+        }
+        if (finalTranscript) {
+          userCaptionEl.textContent = '"' + finalTranscript + '"';
+          handleUserCommand(finalTranscript);
+        }
+      };
+
+      recognition.onerror = function() {
+        badgeEl.textContent = 'Try Again';
+        userCaptionEl.textContent = 'Could not hear clearly. Please tap SPEAK again or choose a sample command.';
+      };
+
+      recognition.onend = function() {
+        micBtn.classList.remove('pulse-ring', 'bg-[#5B7B82]');
+        liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#73AD9A] inline-block';
+      };
+
+      recognition.start();
+    }
+
+    function respondAndLog(userQuery, aiAnswer, categoryLabel, sourceText) {
+      document.getElementById('live-user-text').textContent = '"' + userQuery + '"';
+      document.getElementById('live-ai-text').textContent = aiAnswer;
+      document.getElementById('active-intent-badge').textContent = categoryLabel;
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const chatBox = document.getElementById('chat-box');
+
+      const userDiv = document.createElement('div');
+      userDiv.className = 'bg-[#5B7B82] text-white p-3.5 rounded-2xl ml-8 text-right shadow-sm';
+      userDiv.innerHTML = '<div class="flex justify-end items-center gap-2 text-xs text-[#E3F4CA] mb-0.5"><span>' + timeStr + '</span><span>•</span><span>You (Voice)</span></div><p class="font-medium">"' + userQuery + '"</p>';
+
+      const aiDiv = document.createElement('div');
+      aiDiv.className = 'bg-white p-4 rounded-2xl shadow-sm border border-[#A8D5AE] mr-4';
+
+      const headerRow = document.createElement('div');
+      headerRow.className = 'flex flex-wrap justify-between items-center gap-2 mb-1.5';
+
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'font-bold text-[#5B7B82]';
+      titleSpan.innerHTML = 'Neuri • <span class="text-xs px-2 py-0.5 rounded bg-[#E3F4CA] text-[#2c4246]">' + categoryLabel + '</span>';
+
+      const replayBtn = document.createElement('button');
+      replayBtn.type = 'button';
+      replayBtn.className = 'text-xs px-2.5 py-1 rounded-lg bg-[#E3F4CA] text-[#2c4246] font-bold border border-[#A8D5AE] hover:bg-[#A8D5AE]/40';
+      replayBtn.textContent = 'Replay Voice';
+      replayBtn.onclick = function() { speakText(aiAnswer); };
+
+      headerRow.appendChild(titleSpan);
+      headerRow.appendChild(replayBtn);
+
+      const bodyP = document.createElement('p');
+      bodyP.className = 'leading-relaxed text-[#1f2d30]';
+      bodyP.textContent = aiAnswer;
+
+      const sourceDiv = document.createElement('div');
+      sourceDiv.className = 'mt-3 pt-2 border-t border-[#E3F4CA] text-xs text-[#5B7B82]';
+      sourceDiv.innerHTML = '<strong>Verified Source:</strong> ' + sourceText;
+
+      aiDiv.appendChild(headerRow);
+      aiDiv.appendChild(bodyP);
+      aiDiv.appendChild(sourceDiv);
+
+      chatBox.appendChild(userDiv);
+      chatBox.appendChild(aiDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      speakText(aiAnswer);
+    }
+
+    function readPharmacyDirections() {
+      respondAndLog(
+        'Read directions to Haengbok Pharmacy',
+        'Haengbok Pharmacy is 250 meters away, about a 4 minute walk straight ahead past the crosswalk.',
+        '4. Nearby Care',
+        'HIRA Public Portal'
+      );
+    }
+
+    function clearChat() {
+      const chatBox = document.getElementById('chat-box');
+      chatBox.innerHTML = '<div class="bg-white p-4 rounded-2xl shadow-sm border border-[#A8D5AE]"><p class="font-bold text-[#5B7B82] mb-1">Neuri Assistant</p><p class="leading-relaxed text-[#1f2d30]">Conversation history cleared. Ask any medical question or check your daily routine by voice.</p></div>';
+    }
+
+    function handleUserCommand(rawText) {
+      const text = rawText.toLowerCase();
+
+      if ((text.includes('log') || text.includes('record') || text.includes('blood pressure')) && (text.includes('over') || /\d{2,3}/.test(text))) {
+        switchTab('monitoring');
+        const numbers = text.match(/\d+/g);
+        const sys = numbers && numbers[0] ? numbers[0] : '128';
+        const dia = numbers && numbers[1] ? numbers[1] : '82';
+        document.getElementById('bp-display').textContent = sys + ' / ' + dia + ' mmHg';
+
+        const list = document.getElementById('health-log-list');
+        const item = document.createElement('li');
+        item.className = 'p-2.5 bg-[#E3F4CA]/70 rounded-xl border border-[#73AD9A] flex justify-between';
+        item.innerHTML = '<span>Blood Pressure: <strong>' + sys + ' / ' + dia + ' mmHg</strong></span><span class="text-[#3b5459] text-xs font-bold">Just now (Voice)</span>';
+        list.prepend(item);
+
+        const reply = 'I have logged your blood pressure as ' + sys + ' over ' + dia + '. This is within a stable range according to KDCA guidelines.';
+        respondAndLog(rawText, reply, '2. Health Log', 'KDCA Blood Pressure Management Guideline');
+        return;
+      }
+
+      if (text.includes('took') || text.includes('finished') || text.includes('checked') || (text.includes('routine') && text.includes('done'))) {
+        switchTab('reminder');
+        const isEvening = text.includes('evening') || text.includes('night') || text.includes('dinner') || text.includes('amlodipine');
+        completeMedication(isEvening ? 'evening' : 'morning', rawText);
+        return;
+      }
+
+      if (text.includes('pharmacy') || text.includes('drugstore') || (text.includes('hospital') && (text.includes('find') || text.includes('near') || text.includes('where')))) {
+        switchTab('navigation');
+        const reply = 'I found Haengbok Senior-Friendly Pharmacy 250 meters away, and Seoul Internal Medicine Clinic 600 meters away. Both are open right now.';
+        respondAndLog(rawText, reply, '4. Nearby Care', 'HIRA & Public Data Portal (data.go.kr)');
+        return;
+      }
+
+      if (text.includes('book') || text.includes('appointment') || text.includes('reserve') || text.includes('schedule')) {
+        switchTab('booking');
+        confirmBooking(rawText);
+        return;
+      }
+
+      switchTab('talking');
+      answerMedicalQuestion(rawText);
+    }
+
+    function answerMedicalQuestion(question) {
+      const q = question.toLowerCase();
+      let answer = '';
+      let source = 'MFDS Open Drug Information • Updated 2026';
+
+      if (q.includes('metformin') || q.includes('diabetes') || q.includes('sugar')) {
+        answer = isSimpleMode
+          ? 'Metformin helps lower high blood sugar for people with type 2 diabetes. Always take it with a meal so it does not upset your stomach.'
+          : 'Metformin is an oral antihyperglycemic medication used to improve glycemic control in type 2 diabetes mellitus by reducing hepatic glucose production.';
+      } 
+      else if (q.includes('amlodipine') || q.includes('empty stomach') || q.includes('meal') || q.includes('food')) {
+        answer = isSimpleMode
+          ? 'You can take Amlodipine with food or on an empty stomach. Try to take it at the same time every morning with a full glass of water.'
+          : 'Amlodipine besylate is a calcium channel blocker whose bioavailability is unaffected by food intake; consistent daily administration is recommended.';
+        source = 'MFDS Medication Usage Guide';
+      } 
+      else if (q.includes('blood pressure') || q.includes('hypertension')) {
+        answer = isSimpleMode
+          ? 'High blood pressure means your heart is working harder to push blood through your vessels. Eating less salt, walking 30 minutes a day, and taking your prescribed pill daily keeps it safe.'
+          : 'Hypertension management combines sodium restriction, regular aerobic exercise, and antihypertensive pharmacotherapy to prevent cardiovascular complications.';
+        source = 'KDCA Chronic Disease Prevention Guideline';
+      } 
+      else if (q.includes('aspirin') || q.includes('tylenol') || q.includes('pain') || q.includes('headache')) {
+        answer = isSimpleMode
+          ? 'Tylenol (acetaminophen) is gentle on the stomach for headaches or joint pain. Low-dose Aspirin is used to prevent blood clots, so do not take extra Aspirin without asking your doctor.'
+          : 'Acetaminophen provides analgesia without gastrointestinal irritation, whereas low-dose acetylsalicylic acid is prescribed for antiplatelet prophylaxis.';
+        source = 'MFDS & MOHW Senior Medication Safety Guide';
+      } 
+      else if (q.includes('cholesterol') || q.includes('statin') || q.includes('atorvastatin')) {
+        answer = isSimpleMode
+          ? 'Cholesterol medicine (like Statins) clears extra fat from your blood vessels to protect your heart. Avoid drinking grapefruit juice while taking this medicine.'
+          : 'HMG-CoA reductase inhibitors (statins) lower LDL cholesterol levels; concurrent consumption of grapefruit juice should be avoided due to CYP3A4 inhibition.';
+        source = 'MFDS Drug-Food Interaction Portal';
+      } 
+      else if (q.includes('dizzy') || q.includes('dizziness') || q.includes('lightheaded') || q.includes('side effect')) {
+        answer = isSimpleMode
+          ? 'If you feel dizzy when standing up, sit down right away and drink a glass of water. This can happen if your blood pressure drops too quickly. If it continues, let us book a visit with your doctor.'
+          : 'Orthostatic dizziness may result from antihypertensive therapy or dehydration. Sit immediately to prevent falls and consult a physician if symptoms persist.';
+        source = 'KDCA Older Adult Fall & Symptom Prevention Guide';
+      } 
+      else if (q.includes('checkup') || q.includes('insurance') || q.includes('vaccine') || q.includes('flu')) {
+        answer = isSimpleMode
+          ? 'Adults aged 65 and older can receive free annual flu shots and national health checkups every two years through the National Health Insurance Service.'
+          : 'Under NHIS preventive care benefits, seniors aged 65+ are eligible for complimentary seasonal influenza immunization and biennial health screenings.';
+        source = 'NHIS & KDCA';
+      } 
+      else {
+        answer = isSimpleMode
+          ? 'I heard your question about "' + question + '". According to public health guidelines, you should always check with your pharmacist before combining new pills or supplements. Would you like me to find a nearby pharmacy or book a doctor visit?'
+          : 'Regarding "' + question + '", verified MOHW and MFDS clinical protocols advise consulting a licensed healthcare provider before modifying any medication regimen.';
+        source = 'MOHW & MFDS Verified Health Portal';
+      }
+
+      respondAndLog(question, answer, '1. Med Q&A', source);
+    }
+
+    function completeMedication(timeOfDay, customQuery) {
+      if (timeOfDay === 'evening') {
+        const card = document.getElementById('med-item-2');
+        const btn = document.getElementById('med-status-btn-2');
+        card.className = 'p-4 rounded-2xl bg-[#E3F4CA] border-2 border-[#5B7B82] flex items-center justify-between';
+        btn.textContent = 'Taken ✓';
+        btn.className = 'px-4 py-2 rounded-xl bg-[#73AD9A] text-white font-bold text-sm';
+        respondAndLog(
+          customQuery || 'I took my evening medication',
+          'Wonderful! I have checked off your evening Amlodipine 5mg dose. All of today’s medication routines are now complete.',
+          '3. Routine Check',
+          'Personal Routine Log • MFDS Schedule'
+        );
+      } else {
+        const card = document.getElementById('med-item-1');
+        const btn = document.getElementById('med-status-btn-1');
+        card.className = 'p-4 rounded-2xl bg-[#E3F4CA] border-2 border-[#5B7B82] flex items-center justify-between';
+        btn.textContent = 'Taken ✓';
+        btn.className = 'px-4 py-2 rounded-xl bg-[#73AD9A] text-white font-bold text-sm';
+        respondAndLog(
+          customQuery || 'I took my morning medication',
+          'Great job! I have checked off your morning Metformin 500mg dose. Your next reminder is at 7:00 PM after dinner.',
+          '3. Routine Check',
+          'Personal Routine Log • MFDS Schedule'
+        );
+      }
+    }
+
+    function confirmBooking(customQuery) {
+      const card = document.getElementById('booking-card');
+      card.innerHTML = '<div class="p-2 text-[#2c4246]"><p class="font-bold text-lg">✓ Appointment Confirmed!</p><p class="text-sm mt-1">Seoul Internal Medicine Clinic — Tomorrow at 10:00 AM (Dr. Kim).</p><p class="text-xs text-[#5B7B82] mt-2">A voice reminder has been added to your daily schedule.</p></div>';
+      respondAndLog(
+        customQuery || 'Book a hospital appointment',
+        'Your appointment at Seoul Internal Medicine Clinic is confirmed for tomorrow at 10:00 AM with Doctor Kim. I will remind you tomorrow morning.',
+        '5. Hospital Booking',
+        'HIRA Clinic Directory & Booking Support'
+      );
+    }
+  </script>
+</body>
+</html>
