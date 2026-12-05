@@ -58,7 +58,7 @@
         </button>
 
         <button type="button" onclick="configureApiKey()" id="ai-key-btn" class="px-3 py-1.5 rounded-xl bg-[#486369] hover:bg-[#3b5459] text-[#E3F4CA] font-semibold border border-[#A8D5AE]/50 text-xs">
-          ⚙️ AI Key: Smart Local
+          ⚙️ Set Free AI Key
         </button>
       </div>
     </header>
@@ -155,9 +155,7 @@
       <!-- TAB 1: TALKING FUNCTION -->
       <div id="panel-talking" class="space-y-4">
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <h2 class="text-xl font-bold text-[#2c4246]">Live Conversation & Medical Q&A</h2>
-          </div>
+          <h2 class="text-xl font-bold text-[#2c4246]">Live Conversation & Medical Q&A</h2>
           <button type="button" onclick="clearChat()" class="text-xs font-bold px-3 py-1 rounded-full bg-[#f3f7f2] text-[#5B7B82] border border-[#A8D5AE] hover:bg-[#E3F4CA]">
             Clear History
           </button>
@@ -288,7 +286,7 @@
       <div>
         <strong class="text-[#E3F4CA]">Important Notice:</strong> Neuri provides simplified health information from verified Korean public agencies (MOHW, KDCA, MFDS, HIRA, NHIS). It does <strong>not</strong> replace a doctor's diagnosis.
       </div>
-      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v2.1 • Multi-Model Live AI</div>
+      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v2.2 • Dual AI Engine</div>
     </footer>
   </div>
 
@@ -301,24 +299,34 @@
     let silenceTimer = null;
     let accumulatedFinalTranscript = '';
     let conversationHistory = [];
-    let geminiApiKey = sessionStorage.getItem('neuri_gemini_key') || '';
+    let userApiKey = sessionStorage.getItem('neuri_ai_key') || '';
 
-    // Restore button label if key is already saved in session
-    if (geminiApiKey) {
-      document.getElementById('ai-key-btn').textContent = '⚙️ AI Mode: Live Gemini';
+    function updateKeyButtonLabel() {
+      const btn = document.getElementById('ai-key-btn');
+      if (userApiKey.startsWith('gsk_')) {
+        btn.textContent = '⚙️ AI: Groq Live (Free)';
+      } else if (userApiKey.startsWith('AIza')) {
+        btn.textContent = '⚙️ AI: Gemini Live';
+      } else {
+        btn.textContent = '⚙️ Set Free AI Key';
+      }
     }
+    updateKeyButtonLabel();
 
     function configureApiKey() {
       const input = prompt(
-        'Enter your Google Gemini API Key (starts with AIza...):\n(Leave blank to switch back to Smart Local mode)',
-        geminiApiKey
+        'Paste your free AI API Key:\n' +
+        '• Groq Free Key (starts with gsk_... from console.groq.com/keys — recommended, no billing needed)\n' +
+        '• OR Google Gemini Key (starts with AIza... from aistudio.google.com/apikey)',
+        userApiKey
       );
       if (input !== null) {
-        geminiApiKey = input.trim();
-        sessionStorage.setItem('neuri_gemini_key', geminiApiKey);
-        const btn = document.getElementById('ai-key-btn');
-        btn.textContent = geminiApiKey ? '⚙️ AI Mode: Live Gemini' : '⚙️ AI Key: Smart Local';
-        alert(geminiApiKey ? 'Live Gemini AI connected!' : 'Switched to Smart Local mode.');
+        userApiKey = input.trim();
+        sessionStorage.setItem('neuri_ai_key', userApiKey);
+        updateKeyButtonLabel();
+        if (userApiKey) {
+          alert('Live AI connected! Ask any medical or follow-up question.');
+        }
       }
     }
 
@@ -510,7 +518,7 @@
 
     function respondAndLog(userQuery, aiAnswer, categoryLabel, sourceText) {
       conversationHistory.push({ role: 'user', text: userQuery });
-      conversationHistory.push({ role: 'model', text: aiAnswer });
+      conversationHistory.push({ role: 'assistant', text: aiAnswer });
 
       document.getElementById('live-user-text').textContent = '"' + userQuery + '"';
       document.getElementById('live-ai-text').textContent = aiAnswer;
@@ -618,71 +626,110 @@
       }
 
       switchTab('talking');
-      if (geminiApiKey) {
-        await askLiveGeminiAI(rawText);
-      } else {
+      if (!userApiKey) {
         respondAndLog(
           rawText,
-          'Please click the "AI Key" button at the top right and paste your Google Gemini API key so I can answer any natural question live!',
-          '1. Med Q&A (Setup Needed)',
+          'Please click "Set Free AI Key" in the top-right corner and paste a free Groq key (from console.groq.com/keys) or Gemini key so I can answer live!',
+          '1. Med Q&A (Key Required)',
           'Neuri System'
         );
+        return;
+      }
+
+      if (userApiKey.startsWith('gsk_')) {
+        await askGroqAI(rawText);
+      } else {
+        await askGeminiAI(rawText);
       }
     }
 
-    // Tries multiple Gemini models automatically and surfaces clear error messages if a key fails
-    async function askLiveGeminiAI(question) {
+    function getSystemPrompt() {
+      return 'You are Neuri, a warm, empathetic voice healthcare companion for older adults (currently taking Metformin 500mg for blood sugar and Amlodipine 5mg for blood pressure). Answer the user’s exact question directly in 2 to 3 short, clear sentences using ' +
+        (isSimpleMode ? 'very simple, everyday words without medical jargon.' : 'accurate clinical terminology.') +
+        ' Reference Korean public health standards (MFDS, KDCA, MOHW) where helpful. Remember previous conversation turns and answer follow-up questions naturally. Never diagnose.';
+    }
+
+    async function askGroqAI(question) {
+      document.getElementById('live-ai-text').textContent = 'Thinking with Neuri AI...';
+      document.getElementById('active-intent-badge').textContent = 'Generating Answer...';
+
+      const messages = [{ role: 'system', content: getSystemPrompt() }];
+      conversationHistory.slice(-8).forEach(turn => {
+        messages.push({ role: turn.role, content: turn.text });
+      });
+      messages.push({ role: 'user', content: question });
+
+      try {
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + userApiKey
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: messages,
+            temperature: 0.4,
+            max_tokens: 220
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data?.error?.message || ('HTTP ' + response.status));
+        }
+
+        const aiText = data?.choices?.[0]?.message?.content;
+        if (aiText) {
+          respondAndLog(question, aiText.trim(), '1. Med Q&A (Live AI)', 'Live AI • MFDS/KDCA Safety Protocol');
+          return;
+        }
+      } catch (err) {
+        respondAndLog(question, 'AI Connection Error: ' + err.message, '1. Med Q&A (Error)', 'System Diagnostic');
+      }
+    }
+
+    async function askGeminiAI(question) {
       document.getElementById('live-ai-text').textContent = 'Thinking with Gemini AI...';
       document.getElementById('active-intent-badge').textContent = 'Generating Answer...';
 
-      const systemPrompt = 'You are Neuri, a warm, empathetic voice healthcare companion for older adults (currently taking Metformin 500mg for blood sugar and Amlodipine 5mg for blood pressure). Answer the user’s exact question directly in 2 to 3 short, clear sentences using ' +
-        (isSimpleMode ? 'very simple, everyday words without medical jargon.' : 'accurate clinical terminology.') +
-        ' Reference Korean public health standards (MFDS, KDCA, MOHW) where helpful. Remember previous conversation turns. Never diagnose, and advise checking with a doctor or pharmacist when appropriate.';
-
       const contents = conversationHistory.slice(-8).map(turn => ({
-        role: turn.role,
+        role: turn.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: turn.text }]
       }));
       contents.push({ role: 'user', parts: [{ text: question }] });
 
-      // Model fallback list in case one model is restricted on the user's API key
-      const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-      let lastErrorMsg = '';
-
-      for (const modelName of candidateModels) {
-        try {
-          const response = await fetch(
-            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent?key=' + encodeURIComponent(geminiApiKey),
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                contents: contents
-              })
-            }
-          );
-
-          const data = await response.json();
-
-          if (!response.ok) {
-            lastErrorMsg = data?.error?.message || ('HTTP ' + response.status);
-            continue; // Try next model
+      try {
+        const response = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(userApiKey),
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: getSystemPrompt() }] },
+              contents: contents
+            })
           }
+        );
 
-          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (aiText) {
-            respondAndLog(question, aiText.trim(), '1. Med Q&A (' + modelName + ')', 'Live Gemini AI • MFDS/KDCA Safety Protocol');
-            return;
-          }
-        } catch (err) {
-          lastErrorMsg = err.message;
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data?.error?.message || ('HTTP ' + response.status));
         }
-      }
 
-      // If all models failed, show exact reason so user can fix their API key
-      const errorReply = 'Could not connect to Gemini AI (' + (lastErrorMsg || 'Invalid API key') + '). Please check your API key in the top-right settings button.';
-      respondAndLog(question, errorReply, '1. Med Q&A (API Error)', 'System Diagnostic');
+        const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (aiText) {
+          respondAndLog(question, aiText.trim(), '1. Med Q&A (Gemini Live)', 'Live Gemini AI • MFDS/KDCA Safety Protocol');
+          return;
+        }
+      } catch (err) {
+        respondAndLog(
+          question,
+          'Gemini Free Tier Blocked on this Google account. Tip: Get a 100% free key without billing at console.groq.com/keys and paste it in "Set Free AI Key"!',
+          '1. Med Q&A (Key Tip)',
+          'System Diagnostic'
+        );
+      }
     }
 
     function completeMedication(timeOfDay, customQuery) {
