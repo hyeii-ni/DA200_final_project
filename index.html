@@ -286,7 +286,7 @@
       <div>
         <strong class="text-[#E3F4CA]">Important Notice:</strong> Neuri provides simplified health information from verified Korean public agencies (MOHW, KDCA, MFDS, HIRA, NHIS). It does <strong>not</strong> replace a doctor's diagnosis.
       </div>
-      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v2.3 • Auto-Model Discovery</div>
+      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v2.4 • Fast Timeout & Multi-Model</div>
     </footer>
   </div>
 
@@ -300,7 +300,6 @@
     let accumulatedFinalTranscript = '';
     let conversationHistory = [];
     let userApiKey = sessionStorage.getItem('neuri_ai_key') || '';
-    let detectedGroqModel = null;
 
     function updateKeyButtonLabel() {
       const btn = document.getElementById('ai-key-btn');
@@ -323,7 +322,6 @@
       );
       if (input !== null) {
         userApiKey = input.trim();
-        detectedGroqModel = null;
         sessionStorage.setItem('neuri_ai_key', userApiKey);
         updateKeyButtonLabel();
         if (userApiKey) {
@@ -651,75 +649,70 @@
         ' Reference Korean public health standards (MFDS, KDCA, MOHW) where helpful. Remember previous conversation turns and answer follow-up questions naturally. Never diagnose.';
     }
 
-    // Automatically queries the user's available Groq models so it never fails with "model does not exist"
-    async function resolveAvailableGroqModel() {
-      if (detectedGroqModel) return detectedGroqModel;
-
-      const res = await fetch('https://api.groq.com/openai/v1/models', {
-        headers: { 'Authorization': 'Bearer ' + userApiKey }
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error?.message || 'Failed to fetch available Groq models');
+    // Fetch with strict 8-second timeout so UI never hangs on "Thinking..."
+    async function fetchWithTimeout(url, options, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        return res;
+      } catch (err) {
+        clearTimeout(id);
+        if (err.name === 'AbortError') {
+          throw new Error('Request timed out after 8 seconds. Check network or browser ad-blocker.');
+        }
+        throw err;
       }
-
-      const models = (data.data || []).map(m => m.id);
-      // Filter out whisper/audio/guard/tts models, pick best chat LLM
-      const chatModels = models.filter(id =>
-        !id.includes('whisper') &&
-        !id.includes('guard') &&
-        !id.includes('tts') &&
-        !id.includes('safeguard')
-      );
-
-      const preferred = chatModels.find(id => id.includes('llama-3') || id.includes('qwen') || id.includes('gemma') || id.includes('mixtral') || id.includes('gpt'));
-      detectedGroqModel = preferred || chatModels[0];
-      if (!detectedGroqModel) {
-        throw new Error('No active chat models found on this Groq key.');
-      }
-      return detectedGroqModel;
     }
 
     async function askGroqAI(question) {
       document.getElementById('live-ai-text').textContent = 'Thinking with Neuri AI...';
       document.getElementById('active-intent-badge').textContent = 'Generating Answer...';
 
-      try {
-        const modelToUse = await resolveAvailableGroqModel();
-        const messages = [{ role: 'system', content: getSystemPrompt() }];
-        conversationHistory.slice(-8).forEach(turn => {
-          messages.push({ role: turn.role, content: turn.text });
-        });
-        messages.push({ role: 'user', content: question });
+      const messages = [{ role: 'system', content: getSystemPrompt() }];
+      conversationHistory.slice(-8).forEach(turn => {
+        messages.push({ role: turn.role, content: turn.text });
+      });
+      messages.push({ role: 'user', content: question });
 
-        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + userApiKey
-          },
-          body: JSON.stringify({
-            model: modelToUse,
-            messages: messages,
-            temperature: 0.4,
-            max_tokens: 220
-          })
-        });
+      // Fast, standard Groq chat models tried in order
+      const groqModels = ['llama-3.1-8b-instant', 'llama3-8b-8192', 'gemma2-9b-it', 'mixtral-8x7b-32768'];
+      let lastErr = '';
 
-        const data = await response.json();
-        if (!response.ok) {
-          detectedGroqModel = null;
-          throw new Error(data?.error?.message || ('HTTP ' + response.status));
+      for (const modelName of groqModels) {
+        try {
+          const response = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + userApiKey
+            },
+            body: JSON.stringify({
+              model: modelName,
+              messages: messages,
+              temperature: 0.4,
+              max_tokens: 220
+            })
+          }, 8000);
+
+          const data = await response.json();
+          if (!response.ok) {
+            lastErr = data?.error?.message || ('HTTP ' + response.status);
+            continue;
+          }
+
+          const aiText = data?.choices?.[0]?.message?.content;
+          if (aiText) {
+            respondAndLog(question, aiText.trim(), '1. Med Q&A (' + modelName + ')', 'Live AI • MFDS/KDCA Safety Protocol');
+            return;
+          }
+        } catch (err) {
+          lastErr = err.message;
         }
-
-        const aiText = data?.choices?.[0]?.message?.content;
-        if (aiText) {
-          respondAndLog(question, aiText.trim(), '1. Med Q&A (' + modelToUse + ')', 'Live AI • MFDS/KDCA Safety Protocol');
-          return;
-        }
-      } catch (err) {
-        respondAndLog(question, 'AI Connection Error: ' + err.message, '1. Med Q&A (Error)', 'System Diagnostic');
       }
+
+      respondAndLog(question, 'Groq AI Connection Failed: ' + lastErr, '1. Med Q&A (Error)', 'System Diagnostic');
     }
 
     async function askGeminiAI(question) {
@@ -733,7 +726,7 @@
       contents.push({ role: 'user', parts: [{ text: question }] });
 
       try {
-        const response = await fetch(
+        const response = await fetchWithTimeout(
           'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(userApiKey),
           {
             method: 'POST',
@@ -742,7 +735,8 @@
               systemInstruction: { parts: [{ text: getSystemPrompt() }] },
               contents: contents
             })
-          }
+          },
+          8000
         );
 
         const data = await response.json();
@@ -756,12 +750,7 @@
           return;
         }
       } catch (err) {
-        respondAndLog(
-          question,
-          'Gemini Error: ' + err.message,
-          '1. Med Q&A (Error)',
-          'System Diagnostic'
-        );
+        respondAndLog(question, 'Gemini Error: ' + err.message, '1. Med Q&A (Error)', 'System Diagnostic');
       }
     }
 
