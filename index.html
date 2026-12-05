@@ -53,10 +53,10 @@
     </header>
 
     <!-- Main Single-Screen Voice Interface -->
-    <main class="p-6 sm:p-8 flex-1 flex flex-col items-center text-center space-y-7 bg-gradient-to-b from-[#f5faf3] to-white">
+    <main class="p-6 sm:p-8 flex-1 flex flex-col items-center text-center space-y-6 bg-gradient-to-b from-[#f5faf3] to-white">
 
       <!-- Giant Microphone Button -->
-      <div class="flex flex-col items-center pt-2">
+      <div class="flex flex-col items-center pt-1">
         <button type="button" id="mic-btn" onclick="startListening()" class="w-32 h-32 rounded-full bg-[#5B7B82] hover:bg-[#3d5a60] text-white flex flex-col items-center justify-center shadow-xl transition transform active:scale-95 border-8 border-[#E3F4CA]">
           <svg class="w-12 h-12 mb-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
@@ -64,37 +64,77 @@
           <span id="mic-label" class="text-base font-black tracking-wider">SPEAK</span>
         </button>
         <p id="status-text" class="mt-3 text-sm font-bold text-[#3d5a60]">
-          Tap the circle and ask your question out loud
+          Tap the circle and ask any health question out loud
         </p>
       </div>
 
-      <!-- Script-Aligned One-Tap Demo Questions -->
+      <!-- 5 Core Functions One-Tap Voice Commands -->
       <div class="w-full max-w-2xl">
         <p class="text-xs font-extrabold uppercase tracking-wider text-[#5B7B82] mb-3">
-          Or tap a question below to try:
+          Ask by voice or tap any of Neuri's 5 functions:
         </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <button type="button" onclick="handleQuery('What is this medicine for?')" class="p-4 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3.5">
-            <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center font-black text-lg shrink-0">💊</span>
-            <span class="font-bold text-[#162426] leading-snug">"What is this medicine for?"</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- 1. Talking Function -->
+          <button type="button" onclick="handleQuery('What is this medicine for?')" class="p-3.5 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center text-lg shrink-0">💊</span>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase text-[#5B7B82] block">1. Medicine Q&A</span>
+              <span class="font-bold text-sm text-[#162426]">"What is this medicine for?"</span>
+            </div>
           </button>
 
-          <button type="button" onclick="handleQuery('Where is the nearest hospital?')" class="p-4 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3.5">
-            <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center font-black text-lg shrink-0">🏥</span>
-            <span class="font-bold text-[#162426] leading-snug">"Where is the nearest hospital?"</span>
+          <!-- 2. Monitoring -->
+          <button type="button" onclick="handleQuery('Log blood pressure 125 over 80')" class="p-3.5 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center text-lg shrink-0">❤️</span>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase text-[#5B7B82] block">2. Health Monitoring</span>
+              <span class="font-bold text-sm text-[#162426]">"Log blood pressure 125 over 80"</span>
+            </div>
+          </button>
+
+          <!-- 3. Reminder -->
+          <button type="button" onclick="handleQuery('Check my reminders today')" class="p-3.5 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center text-lg shrink-0">⏰</span>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase text-[#5B7B82] block">3. Daily Reminders</span>
+              <span class="font-bold text-sm text-[#162426]">"Check my reminders today"</span>
+            </div>
+          </button>
+
+          <!-- 4. Healthcare Navigation -->
+          <button type="button" onclick="handleQuery('Where is the nearest hospital?')" class="p-3.5 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center text-lg shrink-0">🏥</span>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase text-[#5B7B82] block">4. Nearby Care</span>
+              <span class="font-bold text-sm text-[#162426]">"Where is the nearest hospital?"</span>
+            </div>
+          </button>
+
+          <!-- 5. Booking Support (Full Width on Desktop for clean 5-item grid) -->
+          <button type="button" onclick="handleQuery('Book a hospital appointment')" class="sm:col-span-2 p-3.5 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center text-lg shrink-0">📅</span>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase text-[#5B7B82] block">5. Appointment Booking Support</span>
+              <span class="font-bold text-sm text-[#162426]">"Book a hospital appointment for tomorrow"</span>
+            </div>
           </button>
         </div>
       </div>
 
-      <!-- Large Clear Conversation Card -->
+      <!-- Large Clear Conversation & Dynamic Function Card -->
       <section class="w-full max-w-2xl bg-white rounded-3xl border-2 border-[#A8D5AE] p-6 shadow-md text-left space-y-4">
         
         <!-- User Question -->
-        <div class="pb-3 border-b border-[#E3F4CA]">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-[#5B7B82]">You Asked:</span>
-          <p id="user-question-display" class="text-lg font-bold text-[#162426] mt-1">
-            "What is this medicine for?"
-          </p>
+        <div class="pb-3 border-b border-[#E3F4CA] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#5B7B82]">You Asked:</span>
+            <p id="user-question-display" class="text-lg font-bold text-[#162426] mt-0.5">
+              "What is this medicine for?"
+            </p>
+          </div>
+          <span id="function-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#3d5a60] text-white">
+            1. Talking Function
+          </span>
         </div>
 
         <!-- Plain-Language Answer -->
@@ -114,18 +154,53 @@
           </div>
 
           <p id="ai-answer-display" class="text-xl font-semibold leading-relaxed text-[#162426]">
-            Hello! Tap "SPEAK" or choose one of the questions above. I will explain everything in simple, everyday words.
+            Hello! Tap "SPEAK" or choose any function above. I can explain medicines, log blood pressure or blood sugar, check reminders, find hospitals, and book appointments.
           </p>
         </div>
 
-        <!-- Optional Action Card (Appears automatically for Hospital / Pharmacy queries) -->
-        <div id="location-card" class="hidden p-4 rounded-2xl bg-[#E3F4CA]/70 border-2 border-[#73AD9A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- DYNAMIC CARD A: MONITORING (Blood Pressure & Blood Sugar) -->
+        <div id="card-monitoring" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="p-4 rounded-2xl bg-[#E3F4CA]/70 border-2 border-[#73AD9A]">
+            <span class="text-xs font-extrabold uppercase text-[#3d5a60]">Blood Pressure</span>
+            <p id="bp-value" class="text-2xl font-black text-[#162426] mt-1">125 / 80 mmHg</p>
+            <p class="text-xs font-bold text-[#3d5a60] mt-1">✓ Healthy & Steady Range</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#f4f9f4] border-2 border-[#A8D5AE]">
+            <span class="text-xs font-extrabold uppercase text-[#3d5a60]">Blood Sugar (Fasting)</span>
+            <p id="bs-value" class="text-2xl font-black text-[#162426] mt-1">98 mg/dL</p>
+            <p class="text-xs font-bold text-[#3d5a60] mt-1">✓ Normal Target Level</p>
+          </div>
+        </div>
+
+        <!-- DYNAMIC CARD B: REMINDERS (Medication & Appointment Schedule) -->
+        <div id="card-reminder" class="hidden space-y-2.5 pt-1">
+          <div id="rem-med-row" class="p-4 rounded-2xl bg-[#E3F4CA]/70 border-2 border-[#73AD9A] flex items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-[#3d5a60]">08:30 AM • Morning Pill</span>
+              <p class="font-extrabold text-[#162426]">Metformin 500mg (Blood Sugar)</p>
+            </div>
+            <button type="button" onclick="markMorningTaken()" id="rem-med-btn" class="px-4 py-2 rounded-xl bg-[#3d5a60] text-white font-bold text-xs shrink-0">
+              Mark Taken
+            </button>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#f4f9f4] border-2 border-[#A8D5AE] flex items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-[#5B7B82]">07:00 PM • Evening Pill</span>
+              <p class="font-extrabold text-[#162426]">Amlodipine 5mg (Blood Pressure)</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-white text-[#3d5a60] font-bold text-xs border border-[#A8D5AE]">Scheduled</span>
+          </div>
+        </div>
+
+        <!-- DYNAMIC CARD C: NAVIGATION & BOOKING (Hospital / Pharmacy) -->
+        <div id="card-navigation" class="hidden p-4 rounded-2xl bg-[#E3F4CA]/70 border-2 border-[#73AD9A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p class="font-extrabold text-[#162426]">Seoul Internal Medicine Clinic</p>
-            <p class="text-sm text-[#3d5a60]">Open Now • 5-minute walk straight ahead (45 Jungang-gil)</p>
+            <span id="nav-tag" class="text-xs font-extrabold uppercase text-[#3d5a60]">Open Now • 5-Minute Walk</span>
+            <p id="nav-title" class="font-extrabold text-[#162426] text-lg">Seoul Internal Medicine Clinic</p>
+            <p id="nav-sub" class="text-sm text-[#3d5a60]">45 Jungang-gil • Next Slot: Tomorrow at 10:00 AM</p>
           </div>
           <button type="button" onclick="confirmClinicVisit()" id="visit-btn" class="px-4 py-2.5 rounded-xl bg-[#3d5a60] text-white font-bold text-sm shrink-0 shadow">
-            Book Tomorrow 10 AM
+            Confirm Booking
           </button>
         </div>
 
@@ -151,8 +226,11 @@
     let isListening = false;
     let silenceTimer = null;
     let accumulatedTranscript = '';
-    let lastAnswer = 'Hello! Tap SPEAK or choose one of the questions above. I will explain everything in simple, everyday words.';
+    let lastAnswer = 'Hello! Tap SPEAK or choose any function above. I can explain medicines, log blood pressure or blood sugar, check reminders, find hospitals, and book appointments.';
     let currentTopic = 'metformin';
+    let morningTaken = false;
+    let latestBP = '125 / 80 mmHg';
+    let latestBS = '98 mg/dL';
 
     function loadBestVoice() {
       if (!('speechSynthesis' in window)) return;
@@ -225,7 +303,7 @@
       const micLabel = document.getElementById('mic-label');
 
       if (!SpeechRecognition) {
-        statusEl.textContent = 'Please tap one of the question buttons below.';
+        statusEl.textContent = 'Please tap one of the function buttons below.';
         return;
       }
 
@@ -294,7 +372,7 @@
       if (query) {
         handleQuery(query);
       } else {
-        document.getElementById('status-text').textContent = 'Tap the circle and ask your question out loud';
+        document.getElementById('status-text').textContent = 'Tap the circle and ask any health question out loud';
       }
     }
 
@@ -302,14 +380,31 @@
       const micBtn = document.getElementById('mic-btn');
       micBtn.classList.remove('pulse-ring', 'bg-[#3d5a60]');
       document.getElementById('mic-label').textContent = 'SPEAK';
-      document.getElementById('status-text').textContent = 'Tap the circle and ask your question out loud';
+      document.getElementById('status-text').textContent = 'Tap the circle and ask any health question out loud';
+    }
+
+    function hideAllFeatureCards() {
+      document.getElementById('card-monitoring').classList.add('hidden');
+      document.getElementById('card-reminder').classList.add('hidden');
+      document.getElementById('card-navigation').classList.add('hidden');
+    }
+
+    function markMorningTaken() {
+      morningTaken = true;
+      const btn = document.getElementById('rem-med-btn');
+      btn.textContent = 'Taken ✓';
+      btn.className = 'px-4 py-2 rounded-xl bg-[#73AD9A] text-white font-extrabold text-xs shrink-0';
+      const msg = 'Great job! I have marked your morning Metformin pill as taken. Your next reminder is tonight at 7 PM.';
+      lastAnswer = msg;
+      document.getElementById('ai-answer-display').textContent = msg;
+      speakText(msg);
     }
 
     function confirmClinicVisit() {
       const btn = document.getElementById('visit-btn');
       btn.textContent = 'Booked ✓';
       btn.className = 'px-4 py-2.5 rounded-xl bg-[#73AD9A] text-white font-extrabold text-sm shrink-0';
-      const msg = 'Your visit at Seoul Internal Medicine Clinic is booked for tomorrow morning at 10 AM.';
+      const msg = 'Your visit at Seoul Internal Medicine Clinic is confirmed for tomorrow morning at 10 AM. I will remind you before you leave.';
       lastAnswer = msg;
       document.getElementById('ai-answer-display').textContent = msg;
       speakText(msg);
@@ -318,39 +413,130 @@
     function handleQuery(rawQuestion) {
       const q = rawQuestion.toLowerCase();
       document.getElementById('user-question-display').textContent = '"' + rawQuestion + '"';
-      const locationCard = document.getElementById('location-card');
-      locationCard.classList.add('hidden');
+      hideAllFeatureCards();
 
       let answer = '';
+      let badge = '1. Talking Function';
       let source = 'Verified by MFDS & KDCA Public Health Data';
 
-      // Script Question 1: "What is this medicine for?" / Metformin
-      if (q.includes('this medicine') || q.includes('metformin') || q.includes('what is this pill') || q.includes('sugar')) {
+      // ============================================================
+      // 2. MONITORING (Blood Pressure & Blood Sugar Voice Logging/Check)
+      // ============================================================
+      if (q.includes('blood pressure') && (q.includes('log') || q.includes('record') || q.includes('over') || /\d{2,3}/.test(q))) {
+        badge = '2. Health Monitoring';
+        const nums = q.match(/\d+/g);
+        const sys = nums && nums[0] ? nums[0] : '125';
+        const dia = nums && nums[1] ? nums[1] : '80';
+        latestBP = sys + ' / ' + dia + ' mmHg';
+        document.getElementById('bp-value').textContent = latestBP;
+        document.getElementById('bs-value').textContent = latestBS;
+        document.getElementById('card-monitoring').classList.remove('hidden');
+
+        answer = 'I have recorded your blood pressure as ' + sys + ' over ' + dia + '. That is in a healthy, steady range. Your fasting blood sugar is also normal at ' + latestBS + '.';
+        source = 'Source: Korea Disease Control and Prevention Agency (KDCA)';
+      }
+      else if (q.includes('blood sugar') && (q.includes('log') || q.includes('record') || /\d{2,3}/.test(q))) {
+        badge = '2. Health Monitoring';
+        const nums = q.match(/\d+/g);
+        const sugar = nums && nums[0] ? nums[0] : '98';
+        latestBS = sugar + ' mg/dL';
+        document.getElementById('bp-value').textContent = latestBP;
+        document.getElementById('bs-value').textContent = latestBS;
+        document.getElementById('card-monitoring').classList.remove('hidden');
+
+        answer = 'I have recorded your blood sugar as ' + sugar + '. This is within your healthy target range.';
+        source = 'Source: National Health Insurance Service (NHIS)';
+      }
+      else if (q.includes('health log') || q.includes('my numbers') || q.includes('monitoring') || q.includes('check my blood')) {
+        badge = '2. Health Monitoring';
+        document.getElementById('bp-value').textContent = latestBP;
+        document.getElementById('bs-value').textContent = latestBS;
+        document.getElementById('card-monitoring').classList.remove('hidden');
+
+        answer = 'Your latest blood pressure is ' + latestBP + ', and your fasting blood sugar is ' + latestBS + '. Both numbers look steady today.';
+        source = 'Source: KDCA & NHIS Health Tracking';
+      }
+
+      // ============================================================
+      // 3. REMINDER (Medication & Appointment Reminders)
+      // ============================================================
+      else if (q.includes('took') || q.includes('taken') || q.includes('finished my pill') || q.includes('finished my medicine')) {
+        badge = '3. Daily Reminder';
+        document.getElementById('card-reminder').classList.remove('hidden');
+        markMorningTaken();
+        return;
+      }
+      else if (q.includes('reminder') || q.includes('schedule') || q.includes('when do i take') || q.includes('what pills')) {
+        badge = '3. Daily Reminder';
+        document.getElementById('card-reminder').classList.remove('hidden');
+        answer = morningTaken
+          ? 'You already took your morning blood sugar pill. Your next reminder is your evening blood pressure pill at 7 PM, and your clinic visit is tomorrow at 10 AM.'
+          : 'You have two reminders today: your morning blood sugar pill at 8:30 AM, and your evening blood pressure pill at 7 PM. You also have a clinic visit tomorrow at 10 AM.';
+        source = 'Source: Personal Care Schedule & MFDS';
+      }
+
+      // ============================================================
+      // 5. BOOKING SUPPORT (Online Hospital Appointments)
+      // ============================================================
+      else if (q.includes('book') || q.includes('appointment') || q.includes('reserve') || q.includes('schedule a visit')) {
+        badge = '5. Booking Support';
+        document.getElementById('nav-tag').textContent = 'Available Slot • Tomorrow';
+        document.getElementById('nav-title').textContent = 'Seoul Internal Medicine Clinic';
+        document.getElementById('nav-sub').textContent = 'Tomorrow at 10:00 AM • Dr. Kim (Internal Medicine)';
+        document.getElementById('card-navigation').classList.remove('hidden');
+        confirmClinicVisit();
+        return;
+      }
+
+      // ============================================================
+      // 4. HEALTHCARE NAVIGATION (Nearby Hospitals & Pharmacies)
+      // ============================================================
+      else if (q.includes('nearest hospital') || q.includes('closest hospital') || q.includes('clinic') || q.includes('where is')) {
+        badge = '4. Healthcare Navigation';
+        document.getElementById('nav-tag').textContent = 'Open Now • 5-Minute Walk (600m)';
+        document.getElementById('nav-title').textContent = 'Seoul Internal Medicine Clinic';
+        document.getElementById('nav-sub').textContent = '45 Jungang-gil • Next Slot: Tomorrow at 10:00 AM';
+        document.getElementById('visit-btn').textContent = 'Book Tomorrow 10 AM';
+        document.getElementById('visit-btn').className = 'px-4 py-2.5 rounded-xl bg-[#3d5a60] text-white font-bold text-sm shrink-0 shadow';
+        document.getElementById('card-navigation').classList.remove('hidden');
+
+        answer = 'The nearest hospital is Seoul Internal Medicine Clinic. It is open right now and is just a 5-minute walk straight ahead down Jungang-gil. Would you like me to book a visit for tomorrow morning?';
+        source = 'Source: Health Insurance Review & Assessment Service (HIRA)';
+      }
+      else if (q.includes('pharmacy') || q.includes('drugstore')) {
+        badge = '4. Healthcare Navigation';
+        document.getElementById('nav-tag').textContent = 'Open Now • 3-Minute Walk (250m)';
+        document.getElementById('nav-title').textContent = 'Haengbok Senior-Friendly Pharmacy';
+        document.getElementById('nav-sub').textContent = '123 Hyoja-ro • Large-Print Medicine Labels Available';
+        document.getElementById('visit-btn').textContent = 'Call Pharmacy';
+        document.getElementById('card-navigation').classList.remove('hidden');
+
+        answer = 'The nearest pharmacy is Haengbok Senior-Friendly Pharmacy, just 250 meters away around the corner. They print medicine labels in extra-large letters.';
+        source = 'Source: HIRA & Korean Public Data Portal';
+      }
+
+      // ============================================================
+      // 1. TALKING FUNCTION (Simple Medical & Medication Q&A)
+      // ============================================================
+      else if (q.includes('this medicine') || q.includes('metformin') || q.includes('what is this pill') || q.includes('sugar')) {
+        badge = '1. Talking Function';
         currentTopic = 'metformin';
         answer = 'This is Metformin, your daily blood sugar medicine. It helps keep your blood sugar at a healthy, safe level. Take one tablet right after breakfast with a full glass of water.';
         source = 'Source: Ministry of Food and Drug Safety (MFDS)';
       }
-      // Script Question 2: "Where is the nearest hospital?"
-      else if (q.includes('nearest hospital') || q.includes('closest hospital') || q.includes('clinic') || q.includes('doctor') || q.includes('where is')) {
-        locationCard.classList.remove('hidden');
-        document.getElementById('visit-btn').textContent = 'Book Tomorrow 10 AM';
-        document.getElementById('visit-btn').className = 'px-4 py-2.5 rounded-xl bg-[#3d5a60] text-white font-bold text-sm shrink-0 shadow';
-        answer = 'The nearest clinic is Seoul Internal Medicine Clinic. It is open right now and is just a 5-minute walk straight ahead down Jungang-gil. Would you like me to book a visit for tomorrow morning?';
-        source = 'Source: Health Insurance Review & Assessment Service (HIRA)';
-      }
-      // Follow-up: Blood pressure / Amlodipine
-      else if (q.includes('blood pressure') || q.includes('amlodipine')) {
+      else if (q.includes('amlodipine') || q.includes('blood pressure')) {
+        badge = '1. Talking Function';
         currentTopic = 'amlodipine';
         answer = 'This is Amlodipine, your blood pressure medicine. It relaxes your blood vessels so your heart does not have to work too hard. Take it once a day in the evening.';
         source = 'Source: Ministry of Food and Drug Safety (MFDS)';
       }
-      // Follow-up: Tylenol / Pain relief safety
       else if (q.includes('tylenol') || q.includes('okay') || q.includes('safe') || q.includes('pain') || q.includes('headache')) {
+        badge = '1. Talking Function';
         answer = 'Yes, Tylenol is safe to take right now with your blood sugar and blood pressure medicines. Just take one or two tablets with water, and avoid alcohol today.';
         source = 'Source: MFDS Senior Medication Safety Guide';
       }
-      // Follow-up: Side effects or meal timing
       else if (q.includes('side effect') || q.includes('stomach') || q.includes('when') || q.includes('food') || q.includes('meal')) {
+        badge = '1. Talking Function';
         if (currentTopic === 'amlodipine') {
           answer = 'You can take your blood pressure pill with or without food. Stand up slowly from your chair so you do not feel dizzy.';
         } else {
@@ -358,18 +544,14 @@
         }
         source = 'Source: MFDS Plain-Language Medication Guide';
       }
-      // Pharmacy query
-      else if (q.includes('pharmacy') || q.includes('drugstore')) {
-        answer = 'Haengbok Senior-Friendly Pharmacy is right around the corner, only 250 meters away. They print your medicine instructions in extra-large letters.';
-        source = 'Source: HIRA & Public Data Portal';
-      }
-      // General warm plain-language response
       else {
-        answer = 'I heard your question: "' + rawQuestion + '". For your safety, please ask your pharmacist before starting any new pills, or tap a button above to ask about your medicine or nearest hospital.';
+        badge = '1. Talking Function';
+        answer = 'I heard your question: "' + rawQuestion + '". You can ask me what your medicine is for, record your blood pressure, check your daily reminders, find a nearby hospital, or book an appointment.';
         source = 'Source: Korean Public Health Information Portal';
       }
 
       lastAnswer = answer;
+      document.getElementById('function-badge').textContent = badge;
       document.getElementById('ai-answer-display').textContent = answer;
       document.getElementById('source-display').textContent = source;
       speakText(answer);
