@@ -31,7 +31,7 @@
 
   <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border-4 border-[#A8D5AE] overflow-hidden flex flex-col">
     
-    <!-- Top Accessibility Toolbar -->
+    <!-- Top Accessibility & AI Setup Toolbar -->
     <header class="bg-[#5B7B82] text-white p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-full bg-[#E3F4CA] text-[#5B7B82] flex items-center justify-center font-extrabold text-xl shadow-sm">N</div>
@@ -56,6 +56,10 @@
         <button type="button" onclick="toggleSpeed()" id="speed-btn" class="px-3 py-1.5 rounded-xl bg-[#73AD9A] hover:bg-[#649c89] text-white font-semibold">
           Voice: Normal
         </button>
+
+        <button type="button" onclick="configureApiKey()" id="ai-key-btn" class="px-3 py-1.5 rounded-xl bg-[#486369] hover:bg-[#3b5459] text-[#E3F4CA] font-semibold border border-[#A8D5AE]/50 text-xs">
+          ⚙️ AI Key: Smart Local
+        </button>
       </div>
     </header>
 
@@ -66,7 +70,7 @@
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-extrabold uppercase tracking-wider text-[#5B7B82] flex items-center gap-1.5">
             <span id="live-dot" class="w-2.5 h-2.5 rounded-full bg-[#73AD9A] inline-block"></span>
-            Live Voice Caption & Status
+            Live Voice Caption & Context Memory
           </span>
           <span id="active-intent-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E3F4CA] text-[#2c4246]">
             Ready to Listen
@@ -77,13 +81,13 @@
           <div class="p-2.5 rounded-xl bg-[#f4f8f4] border border-[#A8D5AE]/50">
             <span class="text-xs font-bold text-[#5B7B82] block">You (Voice Input):</span>
             <p id="live-user-text" class="font-semibold text-[#1f2d30] min-h-[1.5rem]">
-              Tap SPEAK and ask a question, check a routine, or book a hospital...
+              Tap SPEAK and ask a question — you can even ask follow-up questions!
             </p>
           </div>
           <div class="p-2.5 rounded-xl bg-[#E3F4CA]/50 border border-[#73AD9A]/40">
             <span class="text-xs font-bold text-[#5B7B82] block">Neuri (AI Voice Output):</span>
             <p id="live-ai-text" class="font-medium text-[#1f2d30] min-h-[1.5rem]">
-              Hello! I am ready to help you with medications, daily routines, and hospital visits.
+              Hello! Ask me about any medicine or symptom, then ask follow-ups like "What are the side effects?" or "When should I take it?"
             </p>
           </div>
         </div>
@@ -103,27 +107,27 @@
         </button>
       </div>
 
-      <!-- Simulated Voice Commands -->
+      <!-- Simulated Follow-up Conversation Flow -->
       <div class="mt-5 w-full">
-        <p class="text-xs text-[#5B7B82] mb-2 font-semibold">Sample Voice Commands (Tap to test different questions & routines):</p>
+        <p class="text-xs text-[#5B7B82] mb-2 font-semibold">Try a Multi-Turn Conversation (Tap in order to test context memory):</p>
         <div class="flex flex-wrap justify-center gap-2">
           <button type="button" onclick="handleUserCommand('What is Metformin used for?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
-            "What is Metformin used for?"
+            1. "What is Metformin used for?"
           </button>
-          <button type="button" onclick="handleUserCommand('Can I take Amlodipine on an empty stomach?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
-            "Can I take Amlodipine on an empty stomach?"
+          <button type="button" onclick="handleUserCommand('What are its side effects?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+            2. "What are its side effects?"
           </button>
-          <button type="button" onclick="handleUserCommand('What should I do if I feel dizzy?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
-            "What should I do if I feel dizzy?"
+          <button type="button" onclick="handleUserCommand('Should I take it before or after meals?')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
+            3. "Before or after meals?"
           </button>
           <button type="button" onclick="handleUserCommand('I took my morning medication')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
-            "I took my morning medication"
+            4. "I took my morning pill"
           </button>
           <button type="button" onclick="handleUserCommand('Find a nearby pharmacy')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
-            "Find a nearby pharmacy"
+            5. "Find a nearby pharmacy"
           </button>
           <button type="button" onclick="handleUserCommand('Book a hospital appointment')" class="px-3 py-1.5 rounded-full bg-white border border-[#73AD9A] text-[#2c4246] text-xs font-semibold hover:bg-[#E3F4CA] transition shadow-sm">
-            "Book a hospital appointment"
+            6. "Book a hospital appointment"
           </button>
         </div>
       </div>
@@ -154,7 +158,10 @@
       <!-- TAB 1: TALKING FUNCTION -->
       <div id="panel-talking" class="space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-bold text-[#2c4246]">Live Conversation & Medical Q&A</h2>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl font-bold text-[#2c4246]">Live Conversation & Medical Q&A</h2>
+            <span id="current-topic-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E3F4CA] text-[#5B7B82] border border-[#A8D5AE]">Topic: General</span>
+          </div>
           <button type="button" onclick="clearChat()" class="text-xs font-bold px-3 py-1 rounded-full bg-[#f3f7f2] text-[#5B7B82] border border-[#A8D5AE] hover:bg-[#E3F4CA]">
             Clear History
           </button>
@@ -164,7 +171,7 @@
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-[#A8D5AE]">
             <p class="font-bold text-[#5B7B82] mb-1">Neuri Assistant</p>
             <p class="leading-relaxed text-[#1f2d30]">
-              Hello! You can ask me about medicines (like Metformin, Amlodipine, Aspirin, Statins), symptoms (like dizziness or headaches), or health checkups. Every voice command and answer is recorded here in real time.
+              Hello! I remember what we talk about. Start by asking about a medicine (like Metformin, Amlodipine, Aspirin, Tylenol, Statin) or a symptom (like dizziness, high blood pressure, back pain, trouble sleeping), and then ask follow-up questions naturally!
             </p>
             <div class="mt-3 pt-2 border-t border-[#E3F4CA] flex flex-wrap items-center gap-2 text-xs text-[#5B7B82]">
               <span class="font-bold">Verified Sources:</span>
@@ -285,7 +292,7 @@
       <div>
         <strong class="text-[#E3F4CA]">Important Notice:</strong> Neuri provides simplified health information from verified Korean public agencies (MOHW, KDCA, MFDS, HIRA, NHIS). It does <strong>not</strong> replace a doctor's diagnosis.
       </div>
-      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v1.4 • Complete Version</div>
+      <div class="text-[#E3F4CA]/80 shrink-0">Prototype v2.0 • Context-Aware AI</div>
     </footer>
   </div>
 
@@ -297,6 +304,25 @@
     let isListening = false;
     let silenceTimer = null;
     let accumulatedFinalTranscript = '';
+
+    // Context Memory State (Tracks active topic & conversation history)
+    let currentTopic = 'general';
+    let conversationHistory = [];
+    let geminiApiKey = sessionStorage.getItem('neuri_gemini_key') || '';
+
+    function configureApiKey() {
+      const input = prompt(
+        'Optional: Enter a Google Gemini API Key to enable live generative AI responses.\n(Leave blank to use the built-in Context-Aware Medical Knowledge Engine without any key.)',
+        geminiApiKey
+      );
+      if (input !== null) {
+        geminiApiKey = input.trim();
+        sessionStorage.setItem('neuri_gemini_key', geminiApiKey);
+        const btn = document.getElementById('ai-key-btn');
+        btn.textContent = geminiApiKey ? '⚙️ AI Mode: Live Gemini' : '⚙️ AI Mode: Smart Local';
+        alert(geminiApiKey ? 'Live Gemini AI connected for this session!' : 'Using built-in Smart Context Medical Engine.');
+      }
+    }
 
     function loadBestVoice() {
       if (!('speechSynthesis' in window)) return;
@@ -484,7 +510,23 @@
       liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#73AD9A] inline-block';
     }
 
+    function updateTopicBadge(topicName) {
+      currentTopic = topicName;
+      const labels = {
+        metformin: 'Topic: Metformin (Diabetes)',
+        amlodipine: 'Topic: Amlodipine (Blood Pressure)',
+        statin: 'Topic: Cholesterol / Statin',
+        painkiller: 'Topic: Tylenol & Aspirin',
+        dizziness: 'Topic: Dizziness / Symptoms',
+        general: 'Topic: General Health'
+      };
+      document.getElementById('current-topic-pill').textContent = labels[topicName] || 'Topic: General Health';
+    }
+
     function respondAndLog(userQuery, aiAnswer, categoryLabel, sourceText) {
+      conversationHistory.push({ role: 'user', text: userQuery });
+      conversationHistory.push({ role: 'model', text: aiAnswer });
+
       document.getElementById('live-user-text').textContent = '"' + userQuery + '"';
       document.getElementById('live-ai-text').textContent = aiAnswer;
       document.getElementById('active-intent-badge').textContent = categoryLabel;
@@ -544,14 +586,17 @@
     }
 
     function clearChat() {
+      conversationHistory = [];
+      updateTopicBadge('general');
       const chatBox = document.getElementById('chat-box');
-      chatBox.innerHTML = '<div class="bg-white p-4 rounded-2xl shadow-sm border border-[#A8D5AE]"><p class="font-bold text-[#5B7B82] mb-1">Neuri Assistant</p><p class="leading-relaxed text-[#1f2d30]">Conversation history cleared. Ask any medical question or check your daily routine by voice.</p></div>';
+      chatBox.innerHTML = '<div class="bg-white p-4 rounded-2xl shadow-sm border border-[#A8D5AE]"><p class="font-bold text-[#5B7B82] mb-1">Neuri Assistant</p><p class="leading-relaxed text-[#1f2d30]">Conversation history and topic memory cleared. Ask any new health question by voice.</p></div>';
     }
 
-    function handleUserCommand(rawText) {
+    async function handleUserCommand(rawText) {
       const text = rawText.toLowerCase();
 
-      if ((text.includes('log') || text.includes('record') || text.includes('blood pressure')) && (text.includes('over') || /\d{2,3}/.test(text))) {
+      // 1. Health Log (Blood Pressure / Sugar)
+      if ((text.includes('log') || text.includes('record') || text.includes('my blood pressure is')) && (text.includes('over') || /\d{2,3}/.test(text))) {
         switchTab('monitoring');
         const numbers = text.match(/\d+/g);
         const sys = numbers && numbers[0] ? numbers[0] : '128';
@@ -569,6 +614,7 @@
         return;
       }
 
+      // 2. Routine Check (Medication Taken)
       if (text.includes('took') || text.includes('finished') || text.includes('checked') || (text.includes('routine') && text.includes('done'))) {
         switchTab('reminder');
         const isEvening = text.includes('evening') || text.includes('night') || text.includes('dinner') || text.includes('amlodipine');
@@ -576,6 +622,7 @@
         return;
       }
 
+      // 3. Nearby Care (Pharmacy / Hospital)
       if (text.includes('pharmacy') || text.includes('drugstore') || (text.includes('hospital') && (text.includes('find') || text.includes('near') || text.includes('where')))) {
         switchTab('navigation');
         const reply = 'I found Haengbok Senior-Friendly Pharmacy 250 meters away, and Seoul Internal Medicine Clinic 600 meters away. Both are open right now.';
@@ -583,67 +630,161 @@
         return;
       }
 
+      // 4. Hospital Booking
       if (text.includes('book') || text.includes('appointment') || text.includes('reserve') || text.includes('schedule')) {
         switchTab('booking');
         confirmBooking(rawText);
         return;
       }
 
+      // 5. Medical Q&A (Live Gemini API if configured, otherwise Context-Aware Medical Engine)
       switchTab('talking');
-      answerMedicalQuestion(rawText);
+      if (geminiApiKey) {
+        await askLiveGeminiAI(rawText);
+      } else {
+        answerWithContextMemory(rawText);
+      }
     }
 
-    function answerMedicalQuestion(question) {
+    // Option A: Live Generative AI with full multi-turn conversation history
+    async function askLiveGeminiAI(question) {
+      document.getElementById('live-ai-text').textContent = 'Thinking based on verified health guidelines...';
+      try {
+        const systemPrompt = 'You are Neuri, a warm, empathetic voice healthcare companion for older adults. Answer in 2 to 3 short, clear sentences using ' +
+          (isSimpleMode ? 'very simple, everyday words without medical jargon.' : 'accurate clinical terminology.') +
+          ' Reference Korean public health standards (MFDS, KDCA, MOHW) where helpful. Remember previous turns in the conversation and answer follow-up questions directly. Never diagnose.';
+
+        const contents = conversationHistory.slice(-6).map(turn => ({
+          role: turn.role,
+          parts: [{ text: turn.text }]
+        }));
+        contents.push({ role: 'user', parts: [{ text: question }] });
+
+        const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(geminiApiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: contents
+          })
+        });
+
+        const data = await response.json();
+        const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (aiText) {
+          respondAndLog(question, aiText.trim(), '1. Med Q&A (Live AI)', 'Gemini AI + MFDS/KDCA Safety Protocol');
+          return;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      answerWithContextMemory(question);
+    }
+
+    // Option B: Context-Aware Local Knowledge Base (Remembers active drug/symptom across follow-up questions)
+    function answerWithContextMemory(question) {
       const q = question.toLowerCase();
+
+      // Step 1: Detect if user introduces a new topic
+      if (q.includes('metformin') || q.includes('diabetes') || q.includes('blood sugar')) {
+        updateTopicBadge('metformin');
+      } else if (q.includes('amlodipine') || q.includes('blood pressure') || q.includes('hypertension')) {
+        updateTopicBadge('amlodipine');
+      } else if (q.includes('statin') || q.includes('cholesterol') || q.includes('atorvastatin')) {
+        updateTopicBadge('statin');
+      } else if (q.includes('tylenol') || q.includes('aspirin') || q.includes('pain') || q.includes('headache')) {
+        updateTopicBadge('painkiller');
+      } else if (q.includes('dizzy') || q.includes('dizziness') || q.includes('lightheaded')) {
+        updateTopicBadge('dizziness');
+      }
+
+      // Step 2: Detect follow-up question intent (side effects, timing/food, missed dose, general)
+      const isSideEffectQ = q.includes('side effect') || q.includes('harmful') || q.includes('risk') || q.includes('symptom') || q.includes('stomach') || q.includes('problem');
+      const isTimingQ = q.includes('when') || q.includes('meal') || q.includes('food') || q.includes('empty stomach') || q.includes('before') || q.includes('after') || q.includes('how to take') || q.includes('how often');
+      const isMissedDoseQ = q.includes('forgot') || q.includes('miss') || q.includes('skipped') || q.includes('double');
+
       let answer = '';
       let source = 'MFDS Open Drug Information • Updated 2026';
 
-      if (q.includes('metformin') || q.includes('diabetes') || q.includes('sugar')) {
-        answer = isSimpleMode
-          ? 'Metformin helps lower high blood sugar for people with type 2 diabetes. Always take it with a meal so it does not upset your stomach.'
-          : 'Metformin is an oral antihyperglycemic medication used to improve glycemic control in type 2 diabetes mellitus by reducing hepatic glucose production.';
-      } 
-      else if (q.includes('amlodipine') || q.includes('empty stomach') || q.includes('meal') || q.includes('food')) {
-        answer = isSimpleMode
-          ? 'You can take Amlodipine with food or on an empty stomach. Try to take it at the same time every morning with a full glass of water.'
-          : 'Amlodipine besylate is a calcium channel blocker whose bioavailability is unaffected by food intake; consistent daily administration is recommended.';
-        source = 'MFDS Medication Usage Guide';
-      } 
-      else if (q.includes('blood pressure') || q.includes('hypertension')) {
-        answer = isSimpleMode
-          ? 'High blood pressure means your heart is working harder to push blood through your vessels. Eating less salt, walking 30 minutes a day, and taking your prescribed pill daily keeps it safe.'
-          : 'Hypertension management combines sodium restriction, regular aerobic exercise, and antihypertensive pharmacotherapy to prevent cardiovascular complications.';
-        source = 'KDCA Chronic Disease Prevention Guideline';
-      } 
-      else if (q.includes('aspirin') || q.includes('tylenol') || q.includes('pain') || q.includes('headache')) {
-        answer = isSimpleMode
-          ? 'Tylenol (acetaminophen) is gentle on the stomach for headaches or joint pain. Low-dose Aspirin is used to prevent blood clots, so do not take extra Aspirin without asking your doctor.'
-          : 'Acetaminophen provides analgesia without gastrointestinal irritation, whereas low-dose acetylsalicylic acid is prescribed for antiplatelet prophylaxis.';
-        source = 'MFDS & MOHW Senior Medication Safety Guide';
-      } 
-      else if (q.includes('cholesterol') || q.includes('statin') || q.includes('atorvastatin')) {
-        answer = isSimpleMode
-          ? 'Cholesterol medicine (like Statins) clears extra fat from your blood vessels to protect your heart. Avoid drinking grapefruit juice while taking this medicine.'
-          : 'HMG-CoA reductase inhibitors (statins) lower LDL cholesterol levels; concurrent consumption of grapefruit juice should be avoided due to CYP3A4 inhibition.';
+      if (currentTopic === 'metformin') {
+        if (isSideEffectQ) {
+          answer = isSimpleMode
+            ? 'Common side effects of Metformin include a mild upset stomach, gas, or loose stools during the first few days. Taking it right with your meal usually stops this.'
+            : 'Gastrointestinal symptoms such as nausea, flatulence, and diarrhea are the most frequent adverse effects of Metformin and are mitigated by postprandial administration.';
+        } else if (isTimingQ) {
+          answer = isSimpleMode
+            ? 'You should take Metformin right with or immediately after a meal, usually breakfast and dinner, with a full glass of water.'
+            : 'Metformin should be administered with meals to optimize gastrointestinal tolerability and synchronize with postprandial glucose absorption.';
+        } else if (isMissedDoseQ) {
+          answer = isSimpleMode
+            ? 'If you forget your Metformin dose, take it as soon as you remember with food. If it is almost time for your next dose, skip the missed one and never take two pills at once.'
+            : 'Administer a missed Metformin dose with food unless the next scheduled dose is imminent; do not double the dose.';
+        } else {
+          answer = isSimpleMode
+            ? 'Metformin helps lower high blood sugar for people with type 2 diabetes. You can ask me about its side effects, when to take it with meals, or what to do if you miss a pill.'
+            : 'Metformin is a first-line oral antihyperglycemic agent that decreases hepatic glucose production and improves insulin sensitivity.';
+        }
+      }
+      else if (currentTopic === 'amlodipine') {
+        source = 'MFDS & KDCA Hypertension Guideline';
+        if (isSideEffectQ) {
+          answer = isSimpleMode
+            ? 'Amlodipine can sometimes cause mild ankle swelling, feeling warm in the face, or slight dizziness when standing up quickly. Stand up slowly from your bed or chair.'
+            : 'Peripheral edema, flushing, and orthostatic dizziness are recognized adverse effects of calcium channel blockers like Amlodipine.';
+        } else if (isTimingQ) {
+          answer = isSimpleMode
+            ? 'You can take Amlodipine either before or after a meal. The most important thing is taking it at the exact same time every morning.'
+            : 'Amlodipine bioavailability is unaffected by food; once-daily administration at a consistent morning hour is advised.';
+        } else if (isMissedDoseQ) {
+          answer = isSimpleMode
+            ? 'If you miss your morning Amlodipine, take it within 12 hours. If more than 12 hours have passed, wait until tomorrow morning and take just one pill.'
+            : 'If a dose is missed by less than 12 hours, take it promptly; otherwise resume the normal schedule the following day without doubling.';
+        } else {
+          answer = isSimpleMode
+            ? 'Amlodipine relaxes your blood vessels so your blood flows easily and your blood pressure stays safe. Feel free to ask about side effects or meal timing.'
+            : 'Amlodipine is a dihydropyridine calcium channel blocker indicated for hypertension and chronic stable angina.';
+        }
+      }
+      else if (currentTopic === 'statin') {
         source = 'MFDS Drug-Food Interaction Portal';
-      } 
-      else if (q.includes('dizzy') || q.includes('dizziness') || q.includes('lightheaded') || q.includes('side effect')) {
+        if (isSideEffectQ) {
+          answer = isSimpleMode
+            ? 'Most people feel fine on cholesterol pills, though a few notice mild muscle aches or tiredness. Tell your doctor if you feel unusual muscle soreness.'
+            : 'Statins are generally well tolerated, though myalgia and mild hepatic enzyme elevations can occasionally occur.';
+        } else if (isTimingQ) {
+          answer = isSimpleMode
+            ? 'Take your cholesterol pill once a day, usually in the evening, and avoid drinking grapefruit juice because it makes the medicine too strong.'
+            : 'Evening administration aligns with peak nocturnal cholesterol synthesis; avoid grapefruit juice due to CYP3A4 metabolic interaction.';
+        } else {
+          answer = isSimpleMode
+            ? 'Cholesterol medicine clears extra fat from your blood vessels to prevent heart attacks and strokes. You can ask me about foods to avoid or side effects.'
+            : 'HMG-CoA reductase inhibitors lower LDL cholesterol and reduce atherosclerotic cardiovascular risk.';
+        }
+      }
+      else if (currentTopic === 'painkiller') {
+        source = 'MFDS & MOHW Senior Medication Safety Guide';
+        if (isSideEffectQ || isTimingQ) {
+          answer = isSimpleMode
+            ? 'Tylenol is gentle on your stomach even without food, but never take more than 4,000 milligrams in one day. Aspirin should always be taken after a meal to protect your stomach lining.'
+            : 'Acetaminophen has minimal gastric irritation but carries hepatotoxicity risk above 4g/day; aspirin requires postprandial intake to reduce mucosal injury.';
+        } else {
+          answer = isSimpleMode
+            ? 'Tylenol relieves headaches and joint aches safely, while low-dose Aspirin helps keep blood flowing smoothly. Ask me which one is safer for your stomach.'
+            : 'Acetaminophen provides non-anti-inflammatory analgesia, whereas low-dose aspirin acts as an antiplatelet agent.';
+        }
+      }
+      else if (currentTopic === 'dizziness') {
+        source = 'KDCA Older Adult Fall Prevention Guide';
         answer = isSimpleMode
-          ? 'If you feel dizzy when standing up, sit down right away and drink a glass of water. This can happen if your blood pressure drops too quickly. If it continues, let us book a visit with your doctor.'
-          : 'Orthostatic dizziness may result from antihypertensive therapy or dehydration. Sit immediately to prevent falls and consult a physician if symptoms persist.';
-        source = 'KDCA Older Adult Fall & Symptom Prevention Guide';
-      } 
-      else if (q.includes('checkup') || q.includes('insurance') || q.includes('vaccine') || q.includes('flu')) {
-        answer = isSimpleMode
-          ? 'Adults aged 65 and older can receive free annual flu shots and national health checkups every two years through the National Health Insurance Service.'
-          : 'Under NHIS preventive care benefits, seniors aged 65+ are eligible for complimentary seasonal influenza immunization and biennial health screenings.';
-        source = 'NHIS & KDCA';
-      } 
+          ? 'When you feel dizzy, sit or lie down right away so you do not fall, and slowly drink a cup of water. Would you like me to check your blood pressure log or book a clinic visit?'
+          : 'Immediate seated rest and hydration are recommended during acute dizziness to prevent syncope-related falls.';
+      }
       else {
+        // Helpful multi-topic guidance for completely new topics
+        source = 'MOHW & KDCA Verified Health Portal';
         answer = isSimpleMode
-          ? 'I heard your question about "' + question + '". According to public health guidelines, you should always check with your pharmacist before combining new pills or supplements. Would you like me to find a nearby pharmacy or book a doctor visit?'
-          : 'Regarding "' + question + '", verified MOHW and MFDS clinical protocols advise consulting a licensed healthcare provider before modifying any medication regimen.';
-        source = 'MOHW & MFDS Verified Health Portal';
+          ? 'I want to give you the most helpful answer. Could you tell me the name of the medicine you are taking, or tell me how you are feeling today—such as blood pressure, blood sugar, sleep, or pain?'
+          : 'Please specify the medication name or symptom category so I can retrieve the corresponding MFDS or KDCA clinical guidance.';
       }
 
       respondAndLog(question, answer, '1. Med Q&A', source);
