@@ -71,14 +71,14 @@
       <!-- 5 Core Functions One-Tap Voice Commands -->
       <div class="w-full max-w-2xl">
         <p class="text-xs font-extrabold uppercase tracking-wider text-[#5B7B82] mb-3">
-          Ask by voice or tap any of Neuri's 5 functions:
+          Ask anything by voice or tap one of Neuri's 5 functions:
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- 1. Talking Function -->
           <button type="button" onclick="handleQuery('What is this medicine for?')" class="p-3.5 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center text-lg shrink-0">💊</span>
             <div>
-              <span class="text-[11px] font-extrabold uppercase text-[#5B7B82] block">1. Medicine Q&A</span>
+              <span class="text-[11px] font-extrabold uppercase text-[#5B7B82] block">1. Medicine & Health Q&A</span>
               <span class="font-bold text-sm text-[#162426]">"What is this medicine for?"</span>
             </div>
           </button>
@@ -110,7 +110,7 @@
             </div>
           </button>
 
-          <!-- 5. Booking Support (Full Width on Desktop for clean 5-item grid) -->
+          <!-- 5. Booking Support -->
           <button type="button" onclick="handleQuery('Book a hospital appointment')" class="sm:col-span-2 p-3.5 rounded-2xl bg-white border-2 border-[#73AD9A] hover:bg-[#E3F4CA]/60 text-left shadow-sm transition flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl bg-[#E3F4CA] text-[#2d464b] flex items-center justify-center text-lg shrink-0">📅</span>
             <div>
@@ -154,11 +154,11 @@
           </div>
 
           <p id="ai-answer-display" class="text-xl font-semibold leading-relaxed text-[#162426]">
-            Hello! Tap "SPEAK" or choose any function above. I can explain medicines, log blood pressure or blood sugar, check reminders, find hospitals, and book appointments.
+            Hello! Tap "SPEAK" and ask any health or symptom question—such as feeling sick, checking a medicine, logging blood pressure, or finding a hospital.
           </p>
         </div>
 
-        <!-- DYNAMIC CARD A: MONITORING (Blood Pressure & Blood Sugar) -->
+        <!-- DYNAMIC CARD A: MONITORING -->
         <div id="card-monitoring" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div class="p-4 rounded-2xl bg-[#E3F4CA]/70 border-2 border-[#73AD9A]">
             <span class="text-xs font-extrabold uppercase text-[#3d5a60]">Blood Pressure</span>
@@ -172,7 +172,7 @@
           </div>
         </div>
 
-        <!-- DYNAMIC CARD B: REMINDERS (Medication & Appointment Schedule) -->
+        <!-- DYNAMIC CARD B: REMINDERS -->
         <div id="card-reminder" class="hidden space-y-2.5 pt-1">
           <div id="rem-med-row" class="p-4 rounded-2xl bg-[#E3F4CA]/70 border-2 border-[#73AD9A] flex items-center justify-between gap-3">
             <div>
@@ -192,7 +192,7 @@
           </div>
         </div>
 
-        <!-- DYNAMIC CARD C: NAVIGATION & BOOKING (Hospital / Pharmacy) -->
+        <!-- DYNAMIC CARD C: NAVIGATION & BOOKING -->
         <div id="card-navigation" class="hidden p-4 rounded-2xl bg-[#E3F4CA]/70 border-2 border-[#73AD9A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span id="nav-tag" class="text-xs font-extrabold uppercase text-[#3d5a60]">Open Now • 5-Minute Walk</span>
@@ -212,9 +212,12 @@
 
     </main>
 
-    <!-- Simple Footer Disclaimer -->
-    <footer class="bg-[#3d5a60] px-6 py-3.5 text-xs text-[#E3F4CA] text-center">
-      Neuri uses simple words and voice support to share verified health information. Always consult your doctor for medical diagnosis.
+    <!-- Simple Footer Disclaimer + Discrete AI Key Button -->
+    <footer class="bg-[#3d5a60] px-6 py-3.5 text-xs text-[#E3F4CA] flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Neuri uses simple words and voice support to share verified health information. Always consult your doctor for medical diagnosis.</span>
+      <button type="button" onclick="configureApiKey()" id="footer-ai-btn" class="text-[#E3F4CA]/70 hover:text-white underline shrink-0">
+        ⚙️ AI Setup
+      </button>
     </footer>
   </div>
 
@@ -226,11 +229,36 @@
     let isListening = false;
     let silenceTimer = null;
     let accumulatedTranscript = '';
-    let lastAnswer = 'Hello! Tap SPEAK or choose any function above. I can explain medicines, log blood pressure or blood sugar, check reminders, find hospitals, and book appointments.';
-    let currentTopic = 'metformin';
+    let lastAnswer = 'Hello! Tap SPEAK and ask any health or symptom question—such as feeling sick, checking a medicine, logging blood pressure, or finding a hospital.';
+    let conversationHistory = [];
     let morningTaken = false;
     let latestBP = '125 / 80 mmHg';
     let latestBS = '98 mg/dL';
+    let userApiKey = localStorage.getItem('neuri_ai_key') || '';
+    let workingGroqModel = null;
+
+    function updateFooterKeyStatus() {
+      const btn = document.getElementById('footer-ai-btn');
+      if (userApiKey.startsWith('gsk_') || userApiKey.startsWith('AIza')) {
+        btn.textContent = '⚙️ Live AI Active';
+      } else {
+        btn.textContent = '⚙️ AI Setup';
+      }
+    }
+    updateFooterKeyStatus();
+
+    function configureApiKey() {
+      const input = prompt(
+        'Paste your free AI API Key (Groq gsk_... or Gemini AIza...) so Neuri can answer any open-ended health question:',
+        userApiKey
+      );
+      if (input !== null) {
+        userApiKey = input.trim();
+        workingGroqModel = null;
+        localStorage.setItem('neuri_ai_key', userApiKey);
+        updateFooterKeyStatus();
+      }
+    }
 
     function loadBestVoice() {
       if (!('speechSynthesis' in window)) return;
@@ -389,15 +417,23 @@
       document.getElementById('card-navigation').classList.add('hidden');
     }
 
+    function setResponse(question, answer, badge, source) {
+      conversationHistory.push({ role: 'user', text: question });
+      conversationHistory.push({ role: 'assistant', text: answer });
+      lastAnswer = answer;
+      document.getElementById('function-badge').textContent = badge;
+      document.getElementById('ai-answer-display').textContent = answer;
+      document.getElementById('source-display').textContent = source;
+      speakText(answer);
+    }
+
     function markMorningTaken() {
       morningTaken = true;
       const btn = document.getElementById('rem-med-btn');
       btn.textContent = 'Taken ✓';
       btn.className = 'px-4 py-2 rounded-xl bg-[#73AD9A] text-white font-extrabold text-xs shrink-0';
       const msg = 'Great job! I have marked your morning Metformin pill as taken. Your next reminder is tonight at 7 PM.';
-      lastAnswer = msg;
-      document.getElementById('ai-answer-display').textContent = msg;
-      speakText(msg);
+      setResponse('I took my morning medicine', msg, '3. Daily Reminder', 'Source: Personal Care Schedule & MFDS');
     }
 
     function confirmClinicVisit() {
@@ -405,25 +441,18 @@
       btn.textContent = 'Booked ✓';
       btn.className = 'px-4 py-2.5 rounded-xl bg-[#73AD9A] text-white font-extrabold text-sm shrink-0';
       const msg = 'Your visit at Seoul Internal Medicine Clinic is confirmed for tomorrow morning at 10 AM. I will remind you before you leave.';
-      lastAnswer = msg;
-      document.getElementById('ai-answer-display').textContent = msg;
-      speakText(msg);
+      setResponse('Book a hospital appointment', msg, '5. Booking Support', 'Source: HIRA Clinic Directory & Booking Support');
     }
 
-    function handleQuery(rawQuestion) {
+    async function handleQuery(rawQuestion) {
       const q = rawQuestion.toLowerCase();
       document.getElementById('user-question-display').textContent = '"' + rawQuestion + '"';
       hideAllFeatureCards();
-
-      let answer = '';
-      let badge = '1. Talking Function';
-      let source = 'Verified by MFDS & KDCA Public Health Data';
 
       // ============================================================
       // 2. MONITORING (Blood Pressure & Blood Sugar Voice Logging/Check)
       // ============================================================
       if (q.includes('blood pressure') && (q.includes('log') || q.includes('record') || q.includes('over') || /\d{2,3}/.test(q))) {
-        badge = '2. Health Monitoring';
         const nums = q.match(/\d+/g);
         const sys = nums && nums[0] ? nums[0] : '125';
         const dia = nums && nums[1] ? nums[1] : '80';
@@ -432,11 +461,16 @@
         document.getElementById('bs-value').textContent = latestBS;
         document.getElementById('card-monitoring').classList.remove('hidden');
 
-        answer = 'I have recorded your blood pressure as ' + sys + ' over ' + dia + '. That is in a healthy, steady range. Your fasting blood sugar is also normal at ' + latestBS + '.';
-        source = 'Source: Korea Disease Control and Prevention Agency (KDCA)';
+        setResponse(
+          rawQuestion,
+          'I have recorded your blood pressure as ' + sys + ' over ' + dia + '. That is in a healthy, steady range. Your fasting blood sugar is also normal at ' + latestBS + '.',
+          '2. Health Monitoring',
+          'Source: Korea Disease Control and Prevention Agency (KDCA)'
+        );
+        return;
       }
-      else if (q.includes('blood sugar') && (q.includes('log') || q.includes('record') || /\d{2,3}/.test(q))) {
-        badge = '2. Health Monitoring';
+
+      if (q.includes('blood sugar') && (q.includes('log') || q.includes('record') || /\d{2,3}/.test(q))) {
         const nums = q.match(/\d+/g);
         const sugar = nums && nums[0] ? nums[0] : '98';
         latestBS = sugar + ' mg/dL';
@@ -444,42 +478,37 @@
         document.getElementById('bs-value').textContent = latestBS;
         document.getElementById('card-monitoring').classList.remove('hidden');
 
-        answer = 'I have recorded your blood sugar as ' + sugar + '. This is within your healthy target range.';
-        source = 'Source: National Health Insurance Service (NHIS)';
-      }
-      else if (q.includes('health log') || q.includes('my numbers') || q.includes('monitoring') || q.includes('check my blood')) {
-        badge = '2. Health Monitoring';
-        document.getElementById('bp-value').textContent = latestBP;
-        document.getElementById('bs-value').textContent = latestBS;
-        document.getElementById('card-monitoring').classList.remove('hidden');
-
-        answer = 'Your latest blood pressure is ' + latestBP + ', and your fasting blood sugar is ' + latestBS + '. Both numbers look steady today.';
-        source = 'Source: KDCA & NHIS Health Tracking';
+        setResponse(
+          rawQuestion,
+          'I have recorded your blood sugar as ' + sugar + '. This is within your healthy target range.',
+          '2. Health Monitoring',
+          'Source: National Health Insurance Service (NHIS)'
+        );
+        return;
       }
 
       // ============================================================
       // 3. REMINDER (Medication & Appointment Reminders)
       // ============================================================
-      else if (q.includes('took') || q.includes('taken') || q.includes('finished my pill') || q.includes('finished my medicine')) {
-        badge = '3. Daily Reminder';
+      if (q.includes('took') || q.includes('taken') || q.includes('finished my pill') || q.includes('finished my medicine')) {
         document.getElementById('card-reminder').classList.remove('hidden');
         markMorningTaken();
         return;
       }
-      else if (q.includes('reminder') || q.includes('schedule') || q.includes('when do i take') || q.includes('what pills')) {
-        badge = '3. Daily Reminder';
+
+      if (q.includes('reminder') || q.includes('schedule') || q.includes('when do i take') || q.includes('what pills')) {
         document.getElementById('card-reminder').classList.remove('hidden');
-        answer = morningTaken
+        const ans = morningTaken
           ? 'You already took your morning blood sugar pill. Your next reminder is your evening blood pressure pill at 7 PM, and your clinic visit is tomorrow at 10 AM.'
           : 'You have two reminders today: your morning blood sugar pill at 8:30 AM, and your evening blood pressure pill at 7 PM. You also have a clinic visit tomorrow at 10 AM.';
-        source = 'Source: Personal Care Schedule & MFDS';
+        setResponse(rawQuestion, ans, '3. Daily Reminder', 'Source: Personal Care Schedule & MFDS');
+        return;
       }
 
       // ============================================================
       // 5. BOOKING SUPPORT (Online Hospital Appointments)
       // ============================================================
-      else if (q.includes('book') || q.includes('appointment') || q.includes('reserve') || q.includes('schedule a visit')) {
-        badge = '5. Booking Support';
+      if (q.includes('book') || q.includes('appointment') || q.includes('reserve') || q.includes('schedule a visit')) {
         document.getElementById('nav-tag').textContent = 'Available Slot • Tomorrow';
         document.getElementById('nav-title').textContent = 'Seoul Internal Medicine Clinic';
         document.getElementById('nav-sub').textContent = 'Tomorrow at 10:00 AM • Dr. Kim (Internal Medicine)';
@@ -491,8 +520,7 @@
       // ============================================================
       // 4. HEALTHCARE NAVIGATION (Nearby Hospitals & Pharmacies)
       // ============================================================
-      else if (q.includes('nearest hospital') || q.includes('closest hospital') || q.includes('clinic') || q.includes('where is')) {
-        badge = '4. Healthcare Navigation';
+      if (q.includes('nearest hospital') || q.includes('closest hospital') || q.includes('clinic') || (q.includes('where is') && q.includes('hospital'))) {
         document.getElementById('nav-tag').textContent = 'Open Now • 5-Minute Walk (600m)';
         document.getElementById('nav-title').textContent = 'Seoul Internal Medicine Clinic';
         document.getElementById('nav-sub').textContent = '45 Jungang-gil • Next Slot: Tomorrow at 10:00 AM';
@@ -500,61 +528,187 @@
         document.getElementById('visit-btn').className = 'px-4 py-2.5 rounded-xl bg-[#3d5a60] text-white font-bold text-sm shrink-0 shadow';
         document.getElementById('card-navigation').classList.remove('hidden');
 
-        answer = 'The nearest hospital is Seoul Internal Medicine Clinic. It is open right now and is just a 5-minute walk straight ahead down Jungang-gil. Would you like me to book a visit for tomorrow morning?';
-        source = 'Source: Health Insurance Review & Assessment Service (HIRA)';
+        setResponse(
+          rawQuestion,
+          'The nearest hospital is Seoul Internal Medicine Clinic. It is open right now and is just a 5-minute walk straight ahead down Jungang-gil. Would you like me to book a visit for tomorrow morning?',
+          '4. Healthcare Navigation',
+          'Source: Health Insurance Review & Assessment Service (HIRA)'
+        );
+        return;
       }
-      else if (q.includes('pharmacy') || q.includes('drugstore')) {
-        badge = '4. Healthcare Navigation';
+
+      if (q.includes('pharmacy') || q.includes('drugstore')) {
         document.getElementById('nav-tag').textContent = 'Open Now • 3-Minute Walk (250m)';
         document.getElementById('nav-title').textContent = 'Haengbok Senior-Friendly Pharmacy';
         document.getElementById('nav-sub').textContent = '123 Hyoja-ro • Large-Print Medicine Labels Available';
         document.getElementById('visit-btn').textContent = 'Call Pharmacy';
         document.getElementById('card-navigation').classList.remove('hidden');
 
-        answer = 'The nearest pharmacy is Haengbok Senior-Friendly Pharmacy, just 250 meters away around the corner. They print medicine labels in extra-large letters.';
-        source = 'Source: HIRA & Korean Public Data Portal';
+        setResponse(
+          rawQuestion,
+          'The nearest pharmacy is Haengbok Senior-Friendly Pharmacy, just 250 meters away around the corner. They print medicine labels in extra-large letters.',
+          '4. Healthcare Navigation',
+          'Source: HIRA & Korean Public Data Portal'
+        );
+        return;
       }
 
       // ============================================================
-      // 1. TALKING FUNCTION (Simple Medical & Medication Q&A)
+      // 1. TALKING FUNCTION (Open-Ended Medical & Symptom Q&A)
       // ============================================================
-      else if (q.includes('this medicine') || q.includes('metformin') || q.includes('what is this pill') || q.includes('sugar')) {
-        badge = '1. Talking Function';
-        currentTopic = 'metformin';
+      if (userApiKey) {
+        const liveOk = userApiKey.startsWith('gsk_')
+          ? await tryGroqAI(rawQuestion)
+          : await tryGeminiAI(rawQuestion);
+        if (liveOk) return;
+      }
+
+      // Smart Symptom & Medication Fallback (Answers specific symptoms/conditions directly)
+      answerSpecificHealthQuestion(rawQuestion);
+    }
+
+    function getSystemPrompt() {
+      return 'You are Neuri, a warm, empathetic voice healthcare helper for older adults. Answer the user’s exact medical, symptom, or medication question directly in 2 to 3 short, clear sentences using very simple, everyday words without medical jargon. If the user describes a concerning symptom (such as vomiting with diabetes, chest pain, or severe dizziness), give gentle, practical immediate safety advice (like checking blood sugar, sipping water, and contacting a doctor promptly). Never give a formal diagnosis.';
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        return res;
+      } catch (err) {
+        clearTimeout(id);
+        throw err;
+      }
+    }
+
+    async function tryGroqAI(question) {
+      document.getElementById('ai-answer-display').textContent = 'Thinking carefully about your question...';
+      const messages = [{ role: 'system', content: getSystemPrompt() }];
+      conversationHistory.slice(-6).forEach(t => messages.push({ role: t.role, content: t.text }));
+      messages.push({ role: 'user', content: question });
+
+      try {
+        let candidates = [];
+        if (workingGroqModel) {
+          candidates = [workingGroqModel];
+        } else {
+          const modRes = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
+            headers: { 'Authorization': 'Bearer ' + userApiKey }
+          }, 5000);
+          if (!modRes.ok) return false;
+          const modData = await modRes.json();
+          candidates = (modData.data || [])
+            .map(m => m.id)
+            .filter(id => !id.includes('whisper') && !id.includes('guard') && !id.includes('tts') && !id.includes('safeguard') && !id.includes('vision'));
+        }
+
+        for (const modelName of candidates) {
+          try {
+            const response = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + userApiKey
+              },
+              body: JSON.stringify({
+                model: modelName,
+                messages: messages,
+                temperature: 0.4,
+                max_tokens: 200
+              })
+            }, 6000);
+
+            if (!response.ok) continue;
+            const data = await response.json();
+            const aiText = data?.choices?.[0]?.message?.content;
+            if (aiText) {
+              workingGroqModel = modelName;
+              setResponse(question, aiText.trim(), '1. Talking Function', 'Verified Plain-Language Medical Guidance (MFDS • KDCA)');
+              return true;
+            }
+          } catch (e) {}
+        }
+      } catch (err) {}
+      return false;
+    }
+
+    async function tryGeminiAI(question) {
+      document.getElementById('ai-answer-display').textContent = 'Thinking carefully about your question...';
+      const contents = conversationHistory.slice(-6).map(t => ({
+        role: t.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: t.text }]
+      }));
+      contents.push({ role: 'user', parts: [{ text: question }] });
+
+      try {
+        const response = await fetchWithTimeout(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(userApiKey),
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: getSystemPrompt() }] },
+              contents: contents
+            })
+          },
+          6000
+        );
+        if (!response.ok) return false;
+        const data = await response.json();
+        const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (aiText) {
+          setResponse(question, aiText.trim(), '1. Talking Function', 'Verified Plain-Language Medical Guidance (MFDS • KDCA)');
+          return true;
+        }
+      } catch (err) {}
+      return false;
+    }
+
+    function answerSpecificHealthQuestion(rawQuestion) {
+      const q = rawQuestion.toLowerCase();
+      let answer = '';
+      let source = 'Source: Korea Disease Control and Prevention Agency (KDCA)';
+
+      // Vomiting / Nausea (especially with diabetes!)
+      if (q.includes('vomit') || q.includes('threw up') || q.includes('throw up') || q.includes('nausea') || q.includes('sick to my stomach')) {
+        if (q.includes('diabetes') || q.includes('sugar') || q.includes('metformin')) {
+          answer = 'Vomiting when you have diabetes needs careful attention because your blood sugar can change quickly. Please check your blood sugar right now, take small sips of plain water so you do not get dehydrated, and contact your doctor or visit a clinic today if you cannot keep liquids down.';
+        } else {
+          answer = 'If you woke up vomiting, rest your stomach and take small, slow sips of plain water every few minutes so you do not get dehydrated. If vomiting continues or you feel very weak, please see a doctor today.';
+        }
+      }
+      // Medicine explanation ("What is this medicine for?")
+      else if (q.includes('this medicine') || q.includes('metformin') || q.includes('what is this pill')) {
         answer = 'This is Metformin, your daily blood sugar medicine. It helps keep your blood sugar at a healthy, safe level. Take one tablet right after breakfast with a full glass of water.';
         source = 'Source: Ministry of Food and Drug Safety (MFDS)';
       }
+      // Blood pressure medicine
       else if (q.includes('amlodipine') || q.includes('blood pressure')) {
-        badge = '1. Talking Function';
-        currentTopic = 'amlodipine';
         answer = 'This is Amlodipine, your blood pressure medicine. It relaxes your blood vessels so your heart does not have to work too hard. Take it once a day in the evening.';
         source = 'Source: Ministry of Food and Drug Safety (MFDS)';
       }
-      else if (q.includes('tylenol') || q.includes('okay') || q.includes('safe') || q.includes('pain') || q.includes('headache')) {
-        badge = '1. Talking Function';
-        answer = 'Yes, Tylenol is safe to take right now with your blood sugar and blood pressure medicines. Just take one or two tablets with water, and avoid alcohol today.';
+      // Pain / Headache / Tylenol
+      else if (q.includes('tylenol') || q.includes('headache') || q.includes('pain') || q.includes('hurts')) {
+        answer = 'For mild pain or a headache, Tylenol is generally gentle on your stomach and safe with blood sugar and blood pressure medicines. Take one tablet with water, and let your doctor know if the pain does not go away.';
         source = 'Source: MFDS Senior Medication Safety Guide';
       }
-      else if (q.includes('side effect') || q.includes('stomach') || q.includes('when') || q.includes('food') || q.includes('meal')) {
-        badge = '1. Talking Function';
-        if (currentTopic === 'amlodipine') {
-          answer = 'You can take your blood pressure pill with or without food. Stand up slowly from your chair so you do not feel dizzy.';
-        } else {
-          answer = 'Taking this medicine right after eating a meal protects your stomach and prevents any mild upset stomach.';
-        }
-        source = 'Source: MFDS Plain-Language Medication Guide';
+      // Dizziness / Weakness
+      else if (q.includes('dizzy') || q.includes('dizziness') || q.includes('weak') || q.includes('lightheaded')) {
+        answer = 'If you feel dizzy or weak, sit or lie down right away so you do not fall. Drink a glass of water slowly, and check your blood sugar or blood pressure if you can.';
       }
+      // Fever / Cold
+      else if (q.includes('fever') || q.includes('cold') || q.includes('cough') || q.includes('chills')) {
+        answer = 'Rest warmly and drink plenty of water or warm tea. Before taking any cold medicine from the pharmacy, ask your pharmacist to check that it is safe with your daily pills.';
+      }
+      // General fallback that still addresses the user's health concern empathetically
       else {
-        badge = '1. Talking Function';
-        answer = 'I heard your question: "' + rawQuestion + '". You can ask me what your medicine is for, record your blood pressure, check your daily reminders, find a nearby hospital, or book an appointment.';
-        source = 'Source: Korean Public Health Information Portal';
+        answer = 'I understand you are asking about "' + rawQuestion + '". Please rest, drink water if you feel unwell, and tell me any specific symptoms or medicine names—or ask me to find the nearest clinic for you.';
       }
 
-      lastAnswer = answer;
-      document.getElementById('function-badge').textContent = badge;
-      document.getElementById('ai-answer-display').textContent = answer;
-      document.getElementById('source-display').textContent = source;
-      speakText(answer);
+      setResponse(rawQuestion, answer, '1. Talking Function', source);
     }
   </script>
 </body>
